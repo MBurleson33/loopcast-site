@@ -38,6 +38,8 @@
           </div>
           <label for="shEmail">Email <small>(optional, never shown)</small></label>
           <input id="shEmail" name="email" type="email" maxlength="120" autocomplete="email">
+          <label for="shPhoto">A photo of LoopCast in action <small>(optional, up to 5 MB)</small></label>
+          <input id="shPhoto" name="attachment" type="file" accept="image/*" class="sh-file">
           <label class="sh-ok"><input type="checkbox" name="ok_to_share" value="yes" checked> It’s OK to show my words and name on loopcast.space</label>
           <input type="text" name="_honey" class="sr" tabindex="-1" autocomplete="off" aria-hidden="true">
           <p class="sh-err" role="alert" hidden></p>
@@ -57,18 +59,17 @@
       if (!msg || !name) { err.textContent = !msg ? 'Write a sentence or two first.' : 'Add your name, please.'; err.hidden = false; (msg ? form.name : form.message).focus(); return; }
       const email = (f.get('email') || '').trim();
       if (email && !form.email.checkValidity()) { err.textContent = 'That email doesn’t look right. You can also leave it empty.'; err.hidden = false; form.email.focus(); return; }
+      const photo = form.attachment.files[0];
+      if (photo && photo.size > 5 * 1024 * 1024) { err.textContent = 'That photo is over 5 MB. Pick a smaller one, or email it to hello@loopcast.space.'; err.hidden = false; return; }
       err.hidden = true; send.disabled = true; send.textContent = 'Sending…';
       try {
-        const r = await fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: 'LoopCast testimonial from ' + name,
-            _template: 'table', _captcha: 'false', _honey: f.get('_honey') || '',
-            name, role: (f.get('role') || '').trim(), email, message: msg,
-            ok_to_share: f.get('ok_to_share') ? 'Yes' : 'No', page: location.href,
-          }),
-        });
+        const body = new FormData();
+        const fields = { _subject: 'LoopCast feedback from ' + name, _template: 'table', _captcha: 'false', _honey: f.get('_honey') || '',
+          name, role: (f.get('role') || '').trim(), email, message: msg, ok_to_share: f.get('ok_to_share') ? 'Yes' : 'No',
+          from: new URLSearchParams(location.search).get('from') === 'app' ? 'The LoopCast app' : 'The website', page: location.href };
+        for (const [k, v] of Object.entries(fields)) body.append(k, v);
+        if (photo) body.append('attachment', photo, photo.name);
+        const r = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body });
         if (!r.ok) throw new Error(r.status);
         count('testimonial-sent');
         form.hidden = true; wrap.querySelector('.share > .lc-k').hidden = true; wrap.querySelector('#shT').hidden = true;
@@ -84,4 +85,6 @@
   }
   const btn = sec.querySelector('.share-btn');
   btn.addEventListener('click', open);
+  // The feedback page (where the app's "Share" button goes) opens the form straight away.
+  if (sec.dataset.autopen != null) open();
 })();

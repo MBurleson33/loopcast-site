@@ -491,6 +491,23 @@ def build():
     # ---------- guides, comparisons and the churches page (tools/guides.py) ----------
     guides.build(page, fig)
 
+    # ---------- feedback (the app's "Share" button opens this; noindex, not in the sitemap) ----------
+    out = head('Share your LoopCast story', 'Tell us how you use LoopCast.', '/feedback/', noindex=True) + header() + '''<main>
+  <div class="wrap hero" style="padding-bottom:12px">
+    <span class="pill"><span class="dot"></span>Feedback</span>
+    <h1>How is LoopCast working for you?</h1>
+    <p class="lede">A sentence or two helps a lot: what you used it for, what worked, what didn’t. A photo of your screens is a bonus.</p>
+  </div>
+  <section id="words" class="s wrap words" data-autopen style="padding-top:24px">
+    <div class="quotes" hidden></div>
+    <button type="button" class="btn solid share-btn">Share your experience</button>
+    <p class="hint" style="margin-top:18px">Prefer email? Write to <a href="mailto:hello@loopcast.space" style="color:var(--lit)">hello@loopcast.space</a>. Found a bug? Tell us what happened and we’ll fix it.</p>
+  </section>
+</main>
+''' + FOOTER.replace('</footer>\n', '</footer>\n<script src="/assets/testimonials.js" defer></script>\n') + '</body>\n</html>\n'
+    os.makedirs(os.path.join(ROOT, 'feedback'), exist_ok=True)
+    open(os.path.join(ROOT, 'feedback', 'index.html'), 'w').write(out)
+
     # ---------- 404 ----------
     out = head('Page not found | LoopCast', 'This page doesn’t exist.', '/404.html', noindex=True) + header() + '''<main>
   <div class="wrap hero" style="padding-bottom:clamp(64px,8vw,120px)">
