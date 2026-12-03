@@ -259,9 +259,17 @@ def build():
          open(os.path.join(ROOT, 'tools', 'uses.html')).read(), wide=True)
 
     # ---------- conferences ----------
+    CONF_FAQ = guides.faq([
+        ("What’s a walk-in loop?", "The slides that repeat on the screen while people arrive and between sessions: a welcome, the agenda, Wi-Fi details, sponsors and announcements. LoopCast plays a folder of them on repeat until you switch to something else."),
+        ("Can I switch between the walk-in, sponsor and break slides quickly?", "Yes. Each folder is a playlist. Double-click one to put it on screen; the change is one click, with a fade."),
+        ("Does it work without the venue Wi-Fi?", "Yes. LoopCast plays from your laptop, so slow or crowded conference Wi-Fi doesn’t matter. Only live web pages need a connection."),
+        ("Can I show a countdown during breaks?", "Yes. Press T and type minutes, like 15, or a time like 10:30. It covers the screen and goes back to the slides at zero."),
+        ("Can I show the presenter’s laptop?", "Yes. Plug it into a USB HDMI capture stick; it shows up under Inputs, and you can put it on screen with one click and go back to the loop afterwards."),
+        ("Is it free?", "Yes. LoopCast is free during our launch, for Windows, Mac and in the browser."),
+    ])
     page('/conferences/', 'Conferences',
-         'Conference walk-in loop and event screen software | LoopCast',
-         'Run walk-in loops, agendas, sponsor slides and break screens on every conference screen. LoopCast is free, works offline, and plays images, PDFs and video.',
+         'Conference walk-in loop and event screen slideshow, free | LoopCast',
+         'Run walk-in loops, agendas, sponsor slides, break timers and QR codes on every conference screen from a laptop. Free for Windows and Mac, works offline, plays images, PDFs and video.',
          'Walk-in loops and event screens for conferences.',
          'Welcome slides, the day’s agenda, sponsor thank-yous and break timers, looping on the big screen while you run the rest of the event.',
          f'''      <h2>Everything a conference screen needs to show</h2>
@@ -286,8 +294,37 @@ def build():
         <li><strong>Hybrid events:</strong> the same walk-in loop and countdowns on the livestream. <a href="/guides/obs-streaming-window/">Slides into OBS</a>.</li>
       </ul>
       <h3>Breakout rooms too</h3>
-      <p>Put LoopCast on each room’s laptop with that room’s session details. If a room only has one screen, Fullscreen here fills it, and Esc gets you back to the controls.</p>''',
-         image=f"{SITE}/assets/og.jpg")
+      <p>Put LoopCast on each room’s laptop with that room’s session details. If a room only has one screen, Fullscreen here fills it, and Esc gets you back to the controls.</p>
+      <h2>A conference day, screen by screen</h2>
+      <ol>
+        <li><strong>7:30, doors open.</strong> The Walk-in playlist loops a welcome, the Wi-Fi details, the day’s agenda and a “find your seat” slide, with a QR code for the event app in the corner.</li>
+        <li><strong>8:55, about to start.</strong> T, then 9:00: a full-screen countdown that goes back to the slides at zero.</li>
+        <li><strong>9:00, opening session.</strong> H for the event logo as the host walks up, or hand the screen to the presenter’s laptop through a capture stick under Inputs.</li>
+        <li><strong>10:15, break.</strong> Switch to the Sponsors playlist, then T and 15 for “Back in 15:00”.</li>
+        <li><strong>12:00, lunch.</strong> A Lunch playlist with directions to the dining room, and M for a quick message if plans change.</li>
+        <li><strong>4:30, close.</strong> A thank-you loop with the session feedback QR code while people leave.</li>
+      </ol>
+      {fig('event-wall.webp', 'A large LED wall at a fall conference showing a looping welcome slide.', 'A real conference: LoopCast looping the welcome slide on the main LED wall.', 1600, 901)}
+      <h2>Sponsor slides that keep sponsors happy</h2>
+      <ul>
+        <li><strong>Ask sponsors for 16:9 images or a PDF</strong> (1920×1080). Each PDF page becomes its own slide, and nothing gets squashed.</li>
+        <li><strong>Give every sponsor the same time on screen.</strong> One slide each, 8–10 seconds, in a playlist set to Loop. Name files 01, 02, 03 to control the order, or sort by sponsor level.</li>
+        <li><strong>Swap a late logo without stopping.</strong> Replace the file in the Sponsors folder and it shows up the next time the loop comes around.</li>
+        <li><strong>A sponsor video?</strong> Drop the MP4 in the same folder; it plays to the end and the loop carries on.</li>
+      </ul>
+      <h2>Several screens</h2>
+      <p>Each screen that needs its own content needs its own computer running LoopCast: the main stage, the registration desk, each breakout room. Copy the same folder to each laptop, or use a synced cloud folder so updates reach every room. A screen that should show the same thing as the stage can be fed from the same laptop through a video splitter.</p>
+      <h2>What to bring to the venue</h2>
+      <ul>
+        <li>A laptop with LoopCast installed and the folder copied onto it, not just in the cloud.</li>
+        <li>HDMI cable, a USB-C to HDMI adapter if needed, and the laptop’s power cable.</li>
+        <li>A USB HDMI capture stick if you’ll show a presenter’s laptop or a camera.</li>
+        <li>The folder on a USB stick as a backup.</li>
+      </ul>
+      <p>Step by step: <a href="/guides/loop-slideshow-on-tv/">how to loop a slideshow on a TV or projector</a>.</p>
+{CONF_FAQ[0]}''',
+         image=f"{SITE}/assets/og.jpg", extra_ld=[CONF_FAQ[1]],
+         rel=['/guides/free-countdown-timer-event-screen/', '/guides/qr-code-on-projector-screen/', '/guides/phone-remote-for-slideshow/'])
 
     # ---------- trade shows ----------
     TRADE_FAQ = guides.faq([
