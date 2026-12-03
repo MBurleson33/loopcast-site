@@ -392,6 +392,13 @@ body.dropping .drophint{display:flex}
 .about-kofi b{color:var(--lit);font-weight:650}
 .about-credit{font-size:12.5px;color:var(--faint)!important;line-height:1.55}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+/* The feedback card: a quiet note in the corner, only when nothing is on the projector. */
+.fbcard{position:fixed;right:18px;bottom:18px;z-index:60;width:300px;background:var(--panel,#1c1d22);border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.fbcard b{display:block;font-size:15px}
+.fbcard p{margin:6px 0 12px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.fbcard .fbrow{display:flex;gap:8px}.fbcard .fbrow .key{flex:1;justify-content:center;text-decoration:none}
+.fbcard a.key.solid{color:#1d1c19}
+.fbcard .fbnever{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,8px);background:var(--lit);color:#1d1c19;font-weight:550;padding:10px 16px;border-radius:var(--r-sm);
   opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:60;max-width:min(560px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -651,6 +658,12 @@ body.dropping .drophint{display:flex}
   </div>
 </aside>
 <div id="toast" role="status" aria-live="polite"></div>
+<aside class="fbcard" id="fbCard" hidden aria-label="Share feedback">
+  <b>Using LoopCast?</b>
+  <p>We’d love to hear how it’s going, and see a photo of your screens if you have one.</p>
+  <div class="fbrow"><a class="key solid sm" id="fbShare" href="https://loopcast.space/feedback/?from=app" target="_blank" rel="noopener">Share</a><button class="key sm" id="fbLater">Not now</button></div>
+  <button class="fbnever" id="fbNever">Don’t ask again</button>
+</aside>
 <div class="modal-scrim" id="appOnly" hidden>
   <div class="modal apponly" role="dialog" aria-modal="true" aria-labelledby="aoTitle">
     <h2 id="aoTitle">That’s in the desktop app</h2>
@@ -692,6 +705,7 @@ body.dropping .drophint{display:flex}
     </div>
     <a class="about-kofi" href="https://ko-fi.com/loopcast" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c0 1 1 1 1 2M12 3.5c0 1 1 1 1 2"/></svg><span><b>Enjoying LoopCast?</b> Support it with a coffee on Ko-fi.</span></a>
     <p class="about-credit">Made by Treetop Business Solutions in Oklahoma City. © 2026.<br>PDF rendering by PDF.js (Mozilla, Apache 2.0). Archivo typeface (SIL Open Font License).</p>
+    <p class="note" style="margin-top:12px">Something not working, or a story to share? <a href="https://loopcast.space/feedback/?from=app" target="_blank" rel="noopener" id="aboutFb" style="color:var(--lit)">Send feedback or a photo</a>.</p>
     <div class="modal-actions"><button class="key" id="aboutUpd" hidden>Check for updates</button><button class="key solid" id="aboutClose">Close</button></div>
   </div>
 </div>
@@ -3597,6 +3611,7 @@ function setPlaying(on){
   }
   if (on && S.ended) { S.ended = false; if (S.holding) setHold(false); S.playing = true; renderTransport(); renderPlaylists(); keepAwake(); goTo(0, { user:true }); return; }
   S.playing = on; renderTransport(); renderPlaylists();
+  if (on) noteUseDay();
   if (on) keepAwake();
   const item = current();
   if (!item || !S.curEl) { if (on) goTo(Math.max(0, S.pos)); return; }
@@ -5136,7 +5151,26 @@ native?.onPhoneFile?.(async f => {
 });
 
 /* ---------- About ---------- */
-const APP_VERSION = '1.17.2', PDFJS_VERSION = '6.5.438';
+const APP_VERSION = '1.17.3', PDFJS_VERSION = '6.5.438';
+/* ---------- asking for feedback: after LoopCast has run a show on 3 different days, never during a show ---------- */
+function noteUseDay(){
+  const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const fb = settings.fb || {}, days = fb.days || [];
+  if (days.includes(day)) return;
+  settings.fb = { ...fb, days: [...days, day].slice(-5) }; save();
+}
+function fbCardCheck(){
+  const fb = settings.fb || {}, card = $('#fbCard');
+  const want = !fb.never && (fb.days || []).length >= 3 && Date.now() >= (fb.next || 0)
+    && !outputOpen() && !document.fullscreenElement && !modalBusy && !S.playing;
+  if (!want) { card.hidden = true; return; }
+  if (card.hidden) { card.hidden = false; try { window.goatcounter?.count?.({ path: 'feedback-card-shown', event: true }); } catch {} }
+}
+$('#fbShare').onclick = () => { settings.fb = { ...(settings.fb || {}), never: true }; save(); $('#fbCard').hidden = true; };
+$('#fbLater').onclick = () => { settings.fb = { ...(settings.fb || {}), next: Date.now() + 30 * 86400000 }; save(); $('#fbCard').hidden = true; };
+$('#fbNever').onclick = () => { settings.fb = { ...(settings.fb || {}), never: true }; save(); $('#fbCard').hidden = true; };
+setInterval(fbCardCheck, 2000);
+window.__loopcastTest = { ...(window.__loopcastTest || {}), setFb: v => { settings.fb = v; save(); }, getFb: () => settings.fb }; // for tests
 async function openAbout(){
   const info = native?.appInfo ? await native.appInfo().catch(() => null) : null;
   const os = info ? ({ win32:'Windows', darwin:'macOS', linux:'Linux' }[info.platform] || info.platform) + ` (${info.arch})` : null;
