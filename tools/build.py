@@ -17,7 +17,7 @@ DL_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
 
 ORG = {"@type": "Organization", "@id": f"{SITE}/#org", "name": "Treetop Business Solutions", "email": "hello@loopcast.space", "telephone": "+1-405-486-0215",
        "address": {"@type": "PostalAddress", "addressLocality": "Oklahoma City", "addressRegion": "OK", "addressCountry": "US"}}
-APP = {"@type": "SoftwareApplication", "@id": f"{SITE}/#app", "name": "LoopCast",
+APP = {"@type": "SoftwareApplication", "@id": f"{SITE}/#app", "sameAs": ["https://alternativeto.net/software/loopcast/about/", "https://ko-fi.com/loopcast", "https://github.com/MBurleson33/loopcast-site"], "name": "LoopCast",
        "url": f"{SITE}/", "image": f"{SITE}/assets/icon-512.png", "screenshot": f"{SITE}/assets/operator.webp",
        "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Digital signage and presentation software",
        "operatingSystem": "Windows 10, Windows 11, macOS 12 or later, web browser",
@@ -300,9 +300,9 @@ def build():
     ])
     page('/trade-shows/', 'Trade shows',
          'Trade show video loop for your booth TV, free | LoopCast',
-         'Loop a product video and slides on your trade show booth TV all day from a laptop, with no internet. Free for Windows and Mac. Setup, video tips, QR codes for leads.',
+         'Loop your booth video and slides on the trade show TV all day from a laptop, with no internet. Free for Windows and Mac. Setup, video tips, QR codes for leads.',
          'A trade show video loop that runs all day.',
-         'Product videos, demo times and slides on the booth TV, looping from setup to teardown, even when the show-floor Wi-Fi doesn’t.',
+         'Your booth loop video, demo times and slides on the booth TV, looping from setup to teardown, even when the show-floor Wi-Fi doesn’t.',
          f'''      <h2>Set it up once, then work the booth</h2>
       <p>A booth TV should catch eyes from the aisle without anyone babysitting it. Put your product video, demo schedule and a couple of slides in a folder, and LoopCast loops them fullscreen on the TV for as long as the show runs.</p>
       <ul>
@@ -318,8 +318,8 @@ def build():
       <p>Press Q and paste your demo booking or brochure link, and a QR code sits in the corner of every slide. <a href="/guides/qr-code-on-projector-screen/">QR codes on screen</a>.</p>
       <h2>Already using PowerPoint?</h2>
       <p>PowerPoint’s kiosk mode can loop one deck, but changing it means stopping the show in front of visitors. <a href="/guides/powerpoint-kiosk-mode/">PowerPoint kiosk mode vs a looping player</a>.</p>
-      <h2>Loop a product video all day</h2>
-      <p>Most booths run one sizzle reel or product video on repeat. Put the video file in a folder, choose the folder in LoopCast, and press play. When the video ends it starts again, all day, with no buffering and no “up next” screens like a streaming site would show.</p>
+      <h2>Loop your booth video all day</h2>
+      <p>Most booths run one booth loop video, a sizzle reel or product video, on repeat. Put the video file in a folder, choose the folder in LoopCast, and press play. When the video ends it starts again, all day, with no buffering and no “up next” screens like a streaming site would show.</p>
       <ul>
         <li><strong>Export MP4 (H.264) at 1920×1080.</strong> It plays smoothly on any laptop and fills a standard booth TV with no black bars.</li>
         <li><strong>Several videos?</strong> Put them all in the folder. LoopCast plays them in order and loops back to the first. Name them 01, 02, 03 to set the order.</li>
