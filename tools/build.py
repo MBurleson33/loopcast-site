@@ -507,6 +507,8 @@ def build():
 ''' + FOOTER.replace('</footer>\n', '</footer>\n<script src="/assets/testimonials.js" defer></script>\n') + '</body>\n</html>\n'
     os.makedirs(os.path.join(ROOT, 'feedback'), exist_ok=True)
     open(os.path.join(ROOT, 'feedback', 'index.html'), 'w').write(out)
+    # Where the share form's hidden frame lands after FormSubmit has the message (never shown to anyone).
+    open(os.path.join(ROOT, 'feedback', 'sent.html'), 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sent</title><p>Sent.</p>\n')
 
     # ---------- 404 ----------
     out = head('Page not found | LoopCast', 'This page doesn’t exist.', '/404.html', noindex=True) + header() + '''<main>

@@ -18,7 +18,7 @@
 
   // The share form: a LoopCast-styled dialog. Messages are emailed to hello@loopcast.space;
   // nothing appears on the site until it's added to QUOTES above.
-  const ENDPOINT = 'https://formsubmit.co/ajax/hello@loopcast.space';
+  const ENDPOINT_POST = 'https://formsubmit.co/hello@loopcast.space';
   const count = name => { try { window.goatcounter && window.goatcounter.count({ path: name, title: name, event: true }); } catch {} };
 
   function open() {
@@ -61,16 +61,25 @@
       if (email && !form.email.checkValidity()) { err.textContent = 'That email doesn’t look right. You can also leave it empty.'; err.hidden = false; form.email.focus(); return; }
       const photo = form.attachment.files[0];
       if (photo && photo.size > 5 * 1024 * 1024) { err.textContent = 'That photo is over 5 MB. Pick a smaller one, or email it to hello@loopcast.space.'; err.hidden = false; return; }
-      err.hidden = true; send.disabled = true; send.textContent = 'Sending…';
+      err.hidden = true; send.disabled = true; send.textContent = photo ? 'Uploading…' : 'Sending…';
       try {
-        const body = new FormData();
-        const fields = { _subject: 'LoopCast feedback from ' + name, _template: 'table', _captcha: 'false', _honey: f.get('_honey') || '',
-          name, role: (f.get('role') || '').trim(), email, message: msg, ok_to_share: f.get('ok_to_share') ? 'Yes' : 'No',
-          from: new URLSearchParams(location.search).get('from') === 'app' ? 'The LoopCast app' : 'The website', page: location.href };
-        for (const [k, v] of Object.entries(fields)) body.append(k, v);
-        if (photo) body.append('attachment', photo, photo.name);
-        const r = await fetch(ENDPOINT, { method: 'POST', headers: { Accept: 'application/json' }, body });
-        if (!r.ok) throw new Error(r.status);
+        // A regular (not AJAX) form post, into a hidden frame: FormSubmit only attaches files that way.
+        const fields = { _subject: 'LoopCast feedback from ' + name, _template: 'table', _captcha: 'false',
+          from: new URLSearchParams(location.search).get('from') === 'app' ? 'The LoopCast app' : 'The website', page: location.href,
+          _next: location.origin + '/feedback/sent.html' };
+        form.querySelectorAll('input[data-x]').forEach(el => el.remove());
+        for (const [k, v] of Object.entries(fields)) { const h = document.createElement('input'); h.type = 'hidden'; h.name = k; h.value = v; h.dataset.x = '1'; form.appendChild(h); }
+        form.ok_to_share.value = form.ok_to_share.checked ? 'Yes' : 'No';
+        if (!form.ok_to_share.checked) { const h = document.createElement('input'); h.type = 'hidden'; h.name = 'ok_to_share'; h.value = 'No'; h.dataset.x = '1'; form.appendChild(h); }
+        if (!photo) form.attachment.disabled = true; // no empty attachment field
+        const frame = document.createElement('iframe'); frame.name = 'lcSend' + Date.now(); frame.hidden = true; document.body.appendChild(frame);
+        form.action = ENDPOINT_POST; form.method = 'POST'; form.enctype = 'multipart/form-data'; form.target = frame.name;
+        await new Promise((resolve, reject) => {
+          const t = setTimeout(() => reject(new Error('timeout')), 60000);
+          frame.addEventListener('load', () => { clearTimeout(t); resolve(); }, { once: true });
+          HTMLFormElement.prototype.submit.call(form);
+        });
+        form.attachment.disabled = false;
         count('testimonial-sent');
         form.hidden = true; wrap.querySelector('.share > .lc-k').hidden = true; wrap.querySelector('#shT').hidden = true;
         wrap.querySelector('.share > p:not(.lc-k)').hidden = true;
