@@ -49,6 +49,17 @@
 .stage.messaging:not(.msgtop) .pip.bl,.stage.messaging:not(.msgtop) .pip.br{bottom:calc(var(--msgh,11.2cqmin) + 3cqmin)}
 .stage.messaging.msgtop .pip.tl,.stage.messaging.msgtop .pip.tr{top:calc(var(--msgh,11.2cqmin) + 3cqmin)}
 .stage.pipclock .pip{--m:calc(3cqmin + var(--clockh,10cqmin))}
+.stage .clogo{position:absolute;z-index:7;--m:3cqmin;width:15cqmin;height:15cqmin;opacity:0;transition:opacity .45s ease;pointer-events:none;display:flex}
+.stage .clogo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 .3cqmin 1.2cqmin rgba(0,0,0,.35))}
+.stage .clogo.tl,.stage .clogo.bl{justify-content:flex-start}.stage .clogo.tr,.stage .clogo.br{justify-content:flex-end}
+.stage .clogo.tl img,.stage .clogo.tr img{object-position:top}.stage .clogo.bl img,.stage .clogo.br img{object-position:bottom}
+.stage .clogo.s{width:10cqmin;height:10cqmin}.stage .clogo.l{width:22cqmin;height:22cqmin}
+.stage .clogo.tl{top:var(--m);left:var(--m)}.stage .clogo.tr{top:var(--m);right:var(--m)}.stage .clogo.bl{bottom:var(--m);left:var(--m)}.stage .clogo.br{bottom:var(--m);right:var(--m)}
+.stage.clogoing .clogo{opacity:var(--clogo-op,1)}
+.stage.holding .clogo{opacity:0}
+.stage.messaging:not(.msgtop) .clogo.bl,.stage.messaging:not(.msgtop) .clogo.br{bottom:calc(var(--msgh,11.2cqmin) + 3cqmin)}
+.stage.messaging.msgtop .clogo.tl,.stage.messaging.msgtop .clogo.tr{top:calc(var(--msgh,11.2cqmin) + 3cqmin)}
+.stage.clogoclock .clogo{--m:calc(3cqmin + var(--clockh,10cqmin))}
 .stage .qr{position:absolute;z-index:8;--m:3cqmin;width:20cqmin;background:#fff;border-radius:1.6cqmin;padding:1.4cqmin;box-sizing:border-box;opacity:0;transform:scale(.96);transition:opacity .45s ease,transform .45s ease;pointer-events:none;box-shadow:0 1cqmin 4cqmin rgba(0,0,0,.4);text-align:center;color:#111;font-family:system-ui,'Segoe UI',sans-serif}
 .stage.qring .qr{opacity:1;transform:none}
 .stage .qr svg{display:block;width:100%;height:auto}
@@ -177,6 +188,12 @@ main{display:grid;grid-template-columns:232px 1fr;height:calc(100% - 60px)}
 
 .now{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:16px 24px 14px}
 .nowinfo{min-width:0}
+/* Background music: a small player under the now-playing line. */
+.musicbar{display:flex;align-items:center;gap:8px;margin-top:8px;min-width:0}
+.musicbar .key.icon.sm{width:30px;height:30px;padding:0;flex:none}
+.musicbar #musicBtn[aria-pressed="true"]{color:var(--tally);border-color:var(--tally)}
+.musicbar .mtrack{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--muted)}
+.musicbar input[type=range]{width:84px;flex:none}
 .nowname{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nowmeta{display:flex;align-items:center;gap:10px;margin-top:6px}
 .bar{flex:1;max-width:280px;height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
@@ -493,6 +510,12 @@ body.dropping .drophint{display:flex}
       <div class="nowinfo">
         <div class="nowname" id="nowName">Nothing playing</div>
         <div class="nowmeta"><div class="bar"><i id="bar"></i></div><span class="time" id="time"></span></div>
+        <div class="musicbar" id="musicBar" hidden>
+          <button class="key icon sm" id="musicBtn" aria-pressed="false" title="Play or pause the background music" aria-label="Play music"></button>
+          <button class="key icon sm" id="musicNextBtn" title="Next song" aria-label="Next song"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+          <span class="mtrack" id="musicTrack"></span>
+          <input type="range" id="musicVol" min="0" max="1" step="0.05" aria-label="Music volume" title="Music volume">
+        </div>
       </div>
       <div class="transport">
         <button class="key icon" id="prevBtn" title="Previous (←)" aria-label="Previous">
@@ -509,6 +532,7 @@ body.dropping .drophint{display:flex}
         <button class="key" id="qrBtn" aria-pressed="false" title="Show a QR code in a corner, for a giving page, registration or survey (Q)">QR</button>
         <button class="key" id="pipBtn" aria-pressed="false" title="Picture in picture: a camera in a corner, over the slides (P). Set it up in Settings.">PiP</button>
         <button class="key" id="clockBtn" aria-pressed="false" title="Show the time in a corner of the screen (C). Change how it looks in Settings.">Clock</button>
+        <button class="key" id="clogoBtn" aria-pressed="false" title="Show your logo small in a corner, over everything (L)">Corner logo</button>
         <button class="key" id="holdBtn" aria-pressed="false" title="Show the logo screen (H)">Logo</button>
         <button class="key" id="blackBtn" aria-pressed="false" title="Fade to black (B)">Black</button>
       </div>
@@ -581,6 +605,17 @@ body.dropping .drophint{display:flex}
       <label class="toggle"><span>Play video sound<small>Off by default so walk-in loops stay silent.</small></span><span class="sw"><input type="checkbox" id="sound"><i></i></span></label>
       <label class="toggle"><span>Pick up new files<small>Rescan the folder each time a playlist repeats.</small></span><span class="sw"><input type="checkbox" id="rescanOnLoop"><i></i></span></label>
     </div>
+    <div class="group" id="musicSet">
+      <h3>Music</h3>
+      <p class="note" id="musicNote" style="margin-bottom:12px">Put MP3, M4A or WAV files in a playlist’s folder and they play under that playlist. A folder named <b>Music</b> in the main folder plays under every playlist that doesn’t have its own.</p>
+      <div class="fieldrow"><span>Volume</span><input type="range" id="musicVolSet" min="0" max="1" step="0.05" aria-label="Music volume"><span class="rangeval" id="musicVolVal"></span></div>
+      <label class="toggle"><span>Start music with the show<small>Music starts when you press play. Pausing the slides doesn’t stop it; use the music button for that.</small></span><span class="sw"><input type="checkbox" id="musicWithShow"><i></i></span></label>
+      <label class="toggle"><span>Shuffle songs<small>Otherwise songs play in name order, then repeat.</small></span><span class="sw"><input type="checkbox" id="musicShuffle"><i></i></span></label>
+      <label class="toggle"><span>Lower music for video sound<small>When a video plays with sound, the music fades down, then comes back.</small></span><span class="sw"><input type="checkbox" id="musicDuck"><i></i></span></label>
+      <label class="toggle"><span>Fade music out on Black<small>The music comes back when the screen does. Logo keeps it playing.</small></span><span class="sw"><input type="checkbox" id="musicBlack"><i></i></span></label>
+      <div class="fieldrow" id="musicSinkRow" hidden><span>Play music through</span><select class="inp insel" id="musicSink" aria-label="Speaker for music"></select></div>
+      <p class="note">Playing music in public usually needs a performance license (for churches, CCLI or similar; for venues, ASCAP or BMI coverage).</p>
+    </div>
     <div class="group">
       <h3>Logo screen</h3>
       <p class="note" id="holdNote">Put an image named <b>logo.png</b> in the main folder (not a playlist folder). Press Logo to cover the screen with it while the playlist keeps going underneath.</p>
@@ -606,6 +641,17 @@ body.dropping .drophint{display:flex}
       <div class="fieldrow"><span>Size</span>
         <div class="seg qk" role="radiogroup" aria-label="QR code size" data-qk="size"><button role="radio" data-v="s">Small</button><button role="radio" data-v="m">Medium</button><button role="radio" data-v="l">Large</button></div></div>
       <p class="note" id="qrClash" hidden>Picture in picture is in this corner too. Pick a different corner for one of them.</p>
+    </div>
+    <div class="group" id="clogoSet">
+      <h3>Corner logo</h3>
+      <p class="note" id="clogoNote">Uses your <b>logo.png</b>. For a different picture in the corner, put an image named <b>corner-logo.png</b> in the main folder. A PNG with a transparent background looks best.</p>
+      <div class="fieldrow"><span>Corner</span>
+        <div class="seg lk" role="radiogroup" aria-label="Corner logo corner" data-lk="corner"><button role="radio" data-v="tl" title="Top left">↖</button><button role="radio" data-v="tr" title="Top right">↗</button><button role="radio" data-v="bl" title="Bottom left">↙</button><button role="radio" data-v="br" title="Bottom right">↘</button></div></div>
+      <div class="fieldrow"><span>Size</span>
+        <div class="seg lk" role="radiogroup" aria-label="Corner logo size" data-lk="size"><button role="radio" data-v="s">Small</button><button role="radio" data-v="m">Medium</button><button role="radio" data-v="l">Large</button></div></div>
+      <div class="fieldrow"><span>See-through</span>
+        <div class="seg lk" role="radiogroup" aria-label="Corner logo see-through" data-lk="opacity"><button role="radio" data-v="1">Solid</button><button role="radio" data-v="0.7">A little</button><button role="radio" data-v="0.4">Faint</button></div></div>
+      <p class="note" id="clogoClash" hidden></p>
     </div>
     <div class="group" id="pipSet">
       <h3><span class="pro">Pro</span> Picture in picture</h3>
@@ -3069,13 +3115,16 @@ let toastT;
 function toast(msg, ms = 3600){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),ms); }
 
 /* ---------- settings ---------- */
-const DEFAULTS = { imageSec:8, transition:'fade', fadeSec:1, fit:'contain', shuffle:false, muted:true, rescanOnLoop:true, screen:'auto', playlist:null, plOpts:{}, copies:[], webReload:0, hiddenInputs:[], showInputs:true, schedule:[], scheduleOn:false, autoStart:false };
+const DEFAULTS = { imageSec:8, transition:'fade', fadeSec:1, fit:'contain', shuffle:false, muted:true, rescanOnLoop:true, screen:'auto', playlist:null, plOpts:{}, copies:[], webReload:0, hiddenInputs:[], showInputs:true, schedule:[], scheduleOn:false, autoStart:false,
+  music:{ vol:0.6, shuffle:false, withShow:true, duck:true, black:true, sink:'' } };
 let settings = { ...DEFAULTS };
 // The on-screen clock: on/off from the Clock button, the look from Settings.
 const CLOCK_DEF = { on:false, corner:'tr', size:'m', font:'clean', color:'#ffffff', bg:'dark', h24:false, secs:false };
 const clk = () => ({ ...CLOCK_DEF, ...(settings.clock || {}) });
 // QR code overlay: a link people can scan, with a short caption.
 const QR_DEF = { on:false, url:'', caption:'Scan me', corner:'br', size:'m' };
+const CLOGO_DEF = { on:false, corner:'tr', size:'m', opacity:1 };
+const clogoS = () => ({ ...CLOGO_DEF, ...(settings.clogo || {}) });
 const qrS = () => ({ ...QR_DEF, ...(settings.qr || {}) });
 function qrSvg(text){
   const q = qrcode(0, 'M'); q.addData(text); q.make();
@@ -3113,7 +3162,7 @@ function withCopies(pls){
   const out = [];
   for (const p of base) {
     out.push(p);
-    for (const c of settings.copies) if (c.source === p.name) out.push({ name:c.name, key:'copy:' + c.id, id:c.id, copyOf:p.name, items:p.items.slice() });
+    for (const c of settings.copies) if (c.source === p.name) out.push({ name:c.name, key:'copy:' + c.id, id:c.id, copyOf:p.name, items:p.items.slice(), music:p.music });
   }
   out.forEach(applyOrder);
   out.forEach(applyRemoved);
@@ -3154,6 +3203,7 @@ class Stage {
     this.cdEl=this.doc.createElement('div'); this.cdEl.className='cd'; this.cdEl.innerHTML='<span></span><b></b>'; root.appendChild(this.cdEl);
     this.msgEl=this.doc.createElement('div'); this.msgEl.className='msg'; root.appendChild(this.msgEl);
     this.pipEl=this.doc.createElement('div'); this.pipEl.className='pip'; this.pipVid=this.doc.createElement('video'); this.pipVid.muted=true; this.pipVid.playsInline=true; this.pipVid.autoplay=true; this.pipEl.appendChild(this.pipVid); root.insertBefore(this.pipEl, this.msgEl);
+    this.clogoEl=this.doc.createElement('div'); this.clogoEl.className='clogo'; root.insertBefore(this.clogoEl, this.msgEl);
     this.qrEl=this.doc.createElement('div'); this.qrEl.className='qr'; root.insertBefore(this.qrEl, this.msgEl);
     this.clockEl=this.doc.createElement('div'); this.clockEl.className='clock'; root.appendChild(this.clockEl);
     const b=this.doc.createElement('div'); b.className='blackout'; root.appendChild(b);
@@ -3202,6 +3252,27 @@ class Stage {
     const c = clk(), same = c.on && c.corner === q.corner;
     this.root.classList.toggle('qrclock', same);
     if (same) this.root.style.setProperty('--clockh', ({ s: 6.6, m: 9.9, l: 14.8 }[c.size] || 9.9) * (c.bg === 'none' ? .7 : 1) + 1.5 + 'cqmin');
+  }
+  // The corner logo: a small logo (a transparent PNG keeps its transparency) in a fixed corner, over everything.
+  setCornerLogo(o, hasImage){
+    this.clogoEl.className = `clogo ${o.corner} ${o.size}`;
+    this.root.style.setProperty('--clogo-op', String(o.opacity));
+    this.root.classList.toggle('clogoing', !!(o.on && hasImage));
+    const c = clk(), same = c.on && c.corner === o.corner;
+    this.root.classList.toggle('clogoclock', same);
+    if (same) this.root.style.setProperty('--clockh', ({ s: 6.6, m: 9.9, l: 14.8 }[c.size] || 9.9) * (c.bg === 'none' ? .7 : 1) + 1.5 + 'cqmin');
+  }
+  async setCornerLogoSource(item){
+    const old = this.clogoEl.firstElementChild;
+    if (old && old._url) this.win.URL.revokeObjectURL(old._url);
+    this.clogoEl.replaceChildren();
+    if (!item) return;
+    const img = this.doc.createElement('img'); img.alt = '';
+    try {
+      if (item.url) img.src = item.url;
+      else { img._url = this.win.URL.createObjectURL(await item.getFile()); img.src = img._url; }
+      this.clogoEl.appendChild(img);
+    } catch {}
   }
   setClockText(t){ if (this.clockEl.textContent !== t) this.clockEl.textContent = t; }
   async setHoldSource(item){
@@ -3303,7 +3374,8 @@ const PDF = /\.pdf$/i;
 const OFFICE = /\.(pptx?|pptm|ppsx?|potx|key|odp|docx?|pages|odt|rtf)$/i;
 const WEB = /\.(url|webloc)$/i; // web page shortcuts; they play in the desktop app
 const INPUTF = /\.lcinput$/i; // a camera or capture device placed in a playlist
-const kindOf = n => IMG.test(n) ? 'image' : VID.test(n) ? 'video' : PDF.test(n) ? 'pdf' : WEB.test(n) ? 'web' : INPUTF.test(n) ? 'input' : OFFICE.test(n) ? 'office' : null;
+const AUDIO = /\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)$/i; // background music: it plays under a playlist, it isn't a slide
+const kindOf = n => IMG.test(n) ? 'image' : VID.test(n) ? 'video' : AUDIO.test(n) ? 'audio' : PDF.test(n) ? 'pdf' : WEB.test(n) ? 'web' : INPUTF.test(n) ? 'input' : OFFICE.test(n) ? 'office' : null;
 const officeWarned = new Set();
 function warnOffice(names){
   const fresh = names.filter(n => !officeWarned.has(n)); fresh.forEach(n => officeWarned.add(n));
@@ -3448,15 +3520,35 @@ function scanFileList(files){
   if (groups.has('\u0000top')) pls.unshift({ name: 'Main folder', top:true, items: groups.get('\u0000top').sort(byName) });
   return pls;
 }
+// Music: audio files in a playlist's folder play under that playlist. A folder named Music in the main folder,
+// and audio files in the main folder itself, play under every playlist that has none of its own.
+function extractMusic(pls){
+  const shared = [];
+  const out = [];
+  for (const p of pls) {
+    const audio = p.items.filter(it => it.kind === 'audio');
+    const rest = p.items.filter(it => it.kind !== 'audio');
+    if (!p.top && /^music$/i.test(p.name)) { shared.push(...audio); continue; } // the shared Music folder isn't a playlist
+    if (p.top) { shared.push(...audio); p.items = rest; if (rest.length) out.push(p); continue; }
+    p.items = rest; p.music = audio.sort(byName); out.push(p);
+  }
+  S.musicShared = shared.sort(byName);
+  return out;
+}
 // A main-folder image named logo.* or hold.* becomes the logo screen instead of a slide.
 const HOLD = /^(hold|logo)\.[a-z0-9]+$/i;
+const CORNER = /^corner[- _]?logo\.[a-z0-9]+$/i;
 function extractHold(pls){
   let hold = null;
   const top = pls.find(p => p.top);
+  S.cornerFile = null;
   if (top) {
+    const ci = top.items.findIndex(it => it.kind === 'image' && CORNER.test(it.name));
+    if (ci >= 0) S.cornerFile = top.items.splice(ci, 1)[0];
     top.name = 'Main folder';
     const i = top.items.findIndex(it => it.kind === 'image' && HOLD.test(it.name));
-    if (i >= 0) { hold = top.items.splice(i, 1)[0]; if (!top.items.length) pls.splice(pls.indexOf(top), 1); }
+    if (i >= 0) hold = top.items.splice(i, 1)[0];
+    if (!top.items.length) pls.splice(pls.indexOf(top), 1);
   }
   return { pls, hold };
 }
@@ -3630,6 +3722,7 @@ function setHold(on){
 }
 function applyHoldSource(){
   prevStage.setHoldSource(S.hold); outStage?.setHoldSource(S.hold);
+  applyCornerLogoSource();
   if (!S.hold && S.holding) setHold(false);
   $('#holdNote').innerHTML = S.hold
     ? `Using <b>${esc(S.hold.name)}</b> from the main folder. Press Logo to cover the screen with it while the playlist keeps going underneath.`
@@ -3650,9 +3743,10 @@ async function rescanNow(quiet){
   const before = fileKeys();
   const curKey = pl()?.key, viewKey = vpl()?.key, curItem = current()?.name;
   try {
-    const r = extractHold(await expandPdfs(S.dirPath ? await native.scan(S.dirPath) : await scanHandle(S.dir)));
+    const r = extractHold(extractMusic(await expandPdfs(S.dirPath ? await native.scan(S.dirPath) : await scanHandle(S.dir))));
     S.lib = withCopies(r.pls);
     if ((r.hold && r.hold.name) !== (S.hold && S.hold.name)) { S.hold = r.hold; applyHoldSource(); }
+    else applyCornerLogoSource();
   } catch { if (quiet !== true) toast('Couldn’t read the folder. Choose it again.'); return; }
   const i = S.lib.findIndex(p => p.key === curKey);
   S.plIndex = i >= 0 ? i : 0;
@@ -3677,7 +3771,7 @@ async function rescanNow(quiet){
 
 function loadLibrary(lib, folderName){
   clearTimer(); S.gen++;
-  const r = extractHold(lib); lib = r.pls; S.hold = r.hold; applyHoldSource();
+  const r = extractHold(extractMusic(lib)); lib = r.pls; S.hold = r.hold; applyHoldSource();
   lib = withCopies(lib);
   S.lib = lib; S.pos = -1; S.curEl = null; S.playing = false; S.ended = false; S.folderName = folderName || '';
   const i = lib.findIndex(p => p.key === settings.playlist || p.name === settings.playlist);
@@ -3928,6 +4022,7 @@ async function openOutput({ unattended = false } = {}){
   try { w.focus(); } catch {}
   outStage.setBlack(S.black); outStage.setHold(S.holding); outStage.setHoldSource(S.hold);
   outStage.setMsgStyle(msgS()); outStage.setMessage(S.msg); outStage.setClock(clk()); outStage.setQr(qrS()); applyPip(); paintCountdown();
+  outStage.setCornerLogoSource(cornerImage()); outStage.setCornerLogo(clogoS(), !!cornerImage());
   renderOutputState();
   if (S.liveInput) goLiveInput(S.liveInput);
   else if (S.pos >= 0) goTo(S.pos, { user:true });
@@ -4101,6 +4196,13 @@ function renderOutputState(){
     : '<span class="tdot"></span><span>Preview only. The projector isn’t showing anything yet.</span>';
 }
 function renderTransport(){
+  if (window.__loopcastMusic) { // the music player is set up further down
+    syncMusicList();
+    // "Start music with the show": the moment the slides start playing.
+    if (S.playing && !M.showWasPlaying && mus().withShow && !M.want && musicFor(pl()).length) setMusic(true);
+    M.showWasPlaying = S.playing;
+    paintMusic();
+  }
   const has = !!(pl() && pl().items.length);
   for (const id of ['#prevBtn','#playBtn','#nextBtn','#blackBtn','#holdBtn']) $(id).disabled = !has;
   if (S.liveInput) { $('#blackBtn').disabled = false; $('#holdBtn').disabled = false; }
@@ -4556,7 +4658,7 @@ const CLOCK_COLORS = [['#ffffff','White'],['#f4e9c9','Cream'],['#ffd23f','Yellow
 function setClockOpt(patch){
   settings.clock = { ...clk(), ...patch }; save();
   const c = clk();
-  prevStage.setClock(c); outStage?.setClock(c); applyPip(); prevStage.setQr(qrS()); outStage?.setQr(qrS());
+  prevStage.setClock(c); outStage?.setClock(c); applyPip(); prevStage.setQr(qrS()); outStage?.setQr(qrS()); if (typeof paintCornerLogo === 'function') paintCornerLogo();
   paintClockSettings(); renderTransport(); webSync();
 }
 function paintClockSettings(){
@@ -4663,7 +4765,7 @@ if (pipS().on) applyPip(false);
 function setQrOpt(patch){
   settings.qr = { ...qrS(), ...patch }; save();
   const q = qrS(); prevStage.setQr(q); outStage?.setQr(q);
-  paintQrSettings(); renderTransport(); webSync();
+  paintQrSettings(); paintCornerLogo(); renderTransport(); webSync();
 }
 async function askQr(){
   const q = qrS();
@@ -4683,6 +4785,53 @@ function paintQrSettings(){
 $('#qrBtn').onclick = () => qrS().on ? setQrOpt({ on:false }) : askQr();
 document.querySelectorAll('.seg.qk').forEach(seg => seg.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setQrOpt({ [seg.dataset.qk]: b.dataset.v }); }));
 prevStage.setQr(qrS()); paintQrSettings();
+
+/* ---------- corner logo ---------- */
+const cornerImage = () => S.cornerFile || S.hold || null;
+function applyCornerLogoSource(){
+  const img = cornerImage(), k = img ? img.name + '|' + (img.url || '') : '';
+  if (k !== applyCornerLogoSource.k) { applyCornerLogoSource.k = k; prevStage.setCornerLogoSource(img); outStage?.setCornerLogoSource(img); }
+  if (typeof paintCornerLogo === 'function') paintCornerLogo();
+}
+function paintCornerLogo(){
+  const o = clogoS(), img = cornerImage();
+  prevStage.setCornerLogo(o, !!img); outStage?.setCornerLogo(o, !!img);
+  document.querySelectorAll('.seg.lk').forEach(seg => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(o[seg.dataset.lk]) === b.dataset.v)));
+  $('#clogoNote').innerHTML = S.cornerFile ? `Using <b>${esc(S.cornerFile.name)}</b> from the main folder. A PNG with a transparent background looks best.`
+    : S.hold ? `Using your <b>${esc(S.hold.name)}</b>. For a different picture in the corner, put an image named <b>corner-logo.png</b> in the main folder.`
+    : 'Put an image named <b>logo.png</b> (or <b>corner-logo.png</b>, for a different picture) in the main folder. A PNG with a transparent background looks best.';
+  const clash = qrS().on && qrS().url && qrS().corner === o.corner ? 'The QR code' : pipS().on && pipS().corner === o.corner ? 'Picture in picture' : '';
+  $('#clogoClash').hidden = !clash; $('#clogoClash').textContent = clash ? `${clash} is in this corner too. Pick a different corner for one of them.` : '';
+  $('#clogoBtn').setAttribute('aria-pressed', !!(o.on && img));
+}
+function setCornerLogoOpt(patch){ settings.clogo = { ...clogoS(), ...patch }; save(); paintCornerLogo(); webSync(); sendRemoteState?.(); }
+async function askCornerLogo(){
+  if (!cornerImage()) { toast('Add an image named logo.png (or corner-logo.png) to the main folder, then press Refresh.'); return; }
+  const before = clogoS();
+  paintCornerLogo();
+  const v = await ask({ title: 'Show the corner logo', body: 'Your logo, small in a corner over everything that plays. Nothing changes on screen until you press Show.',
+    panel: $('#clogoSet'), ok: 'Show the corner logo' });
+  setCornerLogoOpt(v ? { on:true } : { ...before, on:false });
+}
+const toggleCornerLogo = () => clogoS().on ? setCornerLogoOpt({ on:false }) : askCornerLogo();
+$('#clogoBtn').onclick = toggleCornerLogo;
+document.querySelectorAll('.seg.lk').forEach(seg => seg.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = seg.dataset.lk; setCornerLogoOpt({ [k]: k === 'opacity' ? +b.dataset.v : b.dataset.v }); }));
+applyCornerLogoSource();
+// Over a live web page (desktop app): the same logo in a small transparent view on top of the page.
+let clogoKey = '';
+function cornerLogoOverlaySync(){
+  if (!native?.webLogo) return;
+  const o = clogoS(), img = cornerImage(), host = outStage ? 'output' : 'main', st = host === 'output' ? outStage : prevStage;
+  let msg = null;
+  if (o.on && img?.url && webState.on && webState.visible && !S.black && !S.holding && st) {
+    const r = st.clogoEl.getBoundingClientRect();
+    if (r.width && r.height) msg = { url: img.url, opacity: o.opacity, corner: o.corner, rect: { x: r.left, y: r.top, width: r.width, height: r.height } };
+  }
+  const k = msg ? JSON.stringify(msg) + webState.url + host : '';
+  if (k === clogoKey) return;
+  clogoKey = k; native.webLogo(msg);
+}
+if (native?.webLogo) setInterval(cornerLogoOverlaySync, 300);
 async function askClock(){
   const before = clk();
   paintClockSettings();
@@ -5074,6 +5223,112 @@ $('#phoneBtn').onclick = openPhone;
 $('#phoneClose').onclick = closePhone;
 $('#phone').addEventListener('click', e => { if (e.target.id === 'phone') closePhone(); });
 $('#phone').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closePhone(); } e.stopPropagation(); });
+/* ---------- background music: audio files from the folder, under the slides ---------- */
+const musicEl = new Audio(); musicEl.preload = 'auto';
+const M = { list:[], sig:'', order:[], idx:-1, want:false, gain:0, url:null, track:'', switching:null, paused:false };
+const mus = () => ({ ...DEFAULTS.music, ...(settings.music || {}) });
+function setMusicOpt(patch){ settings.music = { ...mus(), ...patch }; save(); paintMusic(); }
+const musicFor = p => (p?.music?.length ? p.music : S.musicShared) || [];
+const songName = it => it ? it.name.split('/').pop().replace(/\.[a-z0-9]+$/i, '') : '';
+function musicOrder(n){
+  const o = [...Array(n).keys()];
+  if (mus().shuffle) for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return o;
+}
+async function loadSong(){
+  const it = M.list[M.order[M.idx]]; if (!it) return;
+  try {
+    let src = it.url;
+    if (!src) { if (M.url) URL.revokeObjectURL(M.url); M.url = URL.createObjectURL(await it.getFile()); src = M.url; }
+    musicEl.src = src; M.track = songName(it);
+    if (M.want && !M.paused) await musicEl.play();
+  } catch (e) {
+    // The browser wants a click before sound can start: keep the song ready; the music button starts it.
+    if (e?.name === 'NotAllowedError') { M.want = false; M.track = songName(it); paintMusic(); return; }
+    M.track = ''; toast(`Couldn’t play ${it.name.split('/').pop()}. Skipping it.`); setTimeout(() => nextSong(), 400);
+  }
+  paintMusic();
+}
+function nextSong(){
+  if (!M.list.length) return;
+  M.idx++;
+  if (M.idx >= M.order.length) { M.order = musicOrder(M.list.length); M.idx = 0; }
+  loadSong();
+}
+musicEl.addEventListener('ended', nextSong);
+// Use the music that belongs to the playlist on the projector; switching playlists fades from one to the other.
+function syncMusicList(){
+  const list = musicFor(pl()), sig = list.map(it => it.name).join('|');
+  if (sig === M.sig) return;
+  const first = !M.sig;
+  M.sig = sig;
+  if (!list.length) { M.list = []; M.want = false; paintMusic(); return; }
+  if (first || !M.want || M.gain < 0.02) { M.list = list; M.order = musicOrder(list.length); M.idx = 0; loadSong(); }
+  else M.switching = list; // fade out first; the tick swaps the songs at silence
+  paintMusic();
+}
+function setMusic(on){
+  if (on && !musicFor(pl()).length) { toast('No music in this folder yet. Put MP3s in a playlist folder, or in a folder named Music.'); return; }
+  M.want = on; M.paused = false; if (on) M.started = true;
+  if (on) { syncMusicList(); if (!musicEl.src) { M.list = musicFor(pl()); M.order = musicOrder(M.list.length); M.idx = 0; loadSong(); } else musicEl.play().catch(() => {}); }
+  paintMusic(); sendRemoteState?.();
+}
+// The volume follows the situation: the music's own volume, down for video sound, out for Black or a playlist switch.
+function musicTarget(){
+  const o = mus();
+  if (!M.want || M.switching) return 0;
+  if (o.black && S.black) return 0;
+  const cur = current();
+  const vidSound = o.duck && !settings.muted && S.playing && !S.black && cur?.kind === 'video' && S.curEl && !S.curEl.paused && !S.curEl.muted;
+  return vidSound ? o.vol * 0.12 : o.vol;
+}
+setInterval(() => {
+  const target = musicTarget(), step = 0.04;
+  M.gain = Math.abs(target - M.gain) <= step ? target : M.gain + Math.sign(target - M.gain) * step;
+  musicEl.volume = Math.max(0, Math.min(1, M.gain));
+  if (M.switching && M.gain <= 0.001) { M.list = M.switching; M.switching = null; M.order = musicOrder(M.list.length); M.idx = 0; loadSong(); }
+  const shouldPlay = M.want && M.list.length && (M.gain > 0.001 || target > 0);
+  if (shouldPlay && musicEl.paused && musicEl.src && !M.paused) musicEl.play().catch(() => {});
+  if (!shouldPlay && !musicEl.paused && M.gain <= 0.001) musicEl.pause();
+}, 50);
+function paintMusic(){
+  const has = !!musicFor(pl()).length;
+  $('#musicBar').hidden = !has;
+  const on = M.want;
+  const b = $('#musicBtn'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
+  b.innerHTML = on ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+                   : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+  const n = musicFor(pl()).length;
+  $('#musicTrack').textContent = !has ? '' : on && M.track ? '♪ ' + M.track : M.started && M.track ? 'Paused · ' + M.track : `Music: ${n} song${n === 1 ? '' : 's'}`;
+  const o = mus();
+  $('#musicVol').value = o.vol; $('#musicVolSet').value = o.vol; $('#musicVolVal').textContent = Math.round(o.vol * 100) + '%';
+  $('#musicWithShow').checked = o.withShow; $('#musicShuffle').checked = o.shuffle; $('#musicDuck').checked = o.duck; $('#musicBlack').checked = o.black;
+}
+$('#musicBtn').onclick = () => setMusic(!M.want);
+$('#musicNextBtn').onclick = () => { if (!M.list.length) { setMusic(true); return; } nextSong(); };
+$('#musicVol').oninput = e => setMusicOpt({ vol: +e.target.value });
+$('#musicVolSet').oninput = e => setMusicOpt({ vol: +e.target.value });
+$('#musicWithShow').onchange = e => setMusicOpt({ withShow: e.target.checked });
+$('#musicShuffle').onchange = e => { setMusicOpt({ shuffle: e.target.checked }); M.order = musicOrder(M.list.length); M.idx = Math.max(0, M.order.indexOf(M.order[M.idx])); };
+$('#musicDuck').onchange = e => setMusicOpt({ duck: e.target.checked });
+$('#musicBlack').onchange = e => setMusicOpt({ black: e.target.checked });
+// Desktop app: pick a speaker for the music (say, the sound desk) apart from the computer's own.
+async function fillMusicSinks(){
+  if (!native || typeof musicEl.setSinkId !== 'function') return;
+  let outs = [];
+  try { outs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audiooutput'); } catch {}
+  $('#musicSinkRow').hidden = outs.length < 2;
+  const cur = mus().sink;
+  $('#musicSink').innerHTML = '<option value="">The computer’s default speaker</option>' + outs.filter(d => d.deviceId !== 'default' && d.deviceId !== 'communications')
+    .map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Speaker ' + (i + 1))}</option>`).join('');
+  $('#musicSink').value = outs.some(d => d.deviceId === cur) ? cur : '';
+  musicEl.setSinkId($('#musicSink').value).catch(() => {});
+}
+$('#musicSink').onchange = e => { setMusicOpt({ sink: e.target.value }); musicEl.setSinkId(e.target.value).catch(() => toast('Couldn’t switch to that speaker.')); };
+navigator.mediaDevices?.addEventListener?.('devicechange', fillMusicSinks);
+fillMusicSinks(); paintMusic();
+window.__loopcastMusic = { M, musicEl, musicTarget }; // for tests
+
 // Phone remote (Pro): the phone runs the show over Wi-Fi; LoopCast reports what's playing.
 function renderRemote(body, i){
   if (!native?.remoteStart) { body.innerHTML = '<p>The phone remote works in the LoopCast desktop app for Windows and Mac. <a href="https://loopcast.space/#download" target="_blank" rel="noopener">Download it free</a>.</p>'; return; }
@@ -5102,7 +5357,7 @@ function remoteSnapshot(){
   const name = it => it ? (it.kind === 'web' ? webTitle(it) : it.kind === 'input' ? inputTitle(it) : it.name.split('/').pop()) : '';
   return { playlist: p ? (p.copyOf || p.name) : '', playlistIndex: S.plIndex ?? -1, playlists: S.lib.map(x => x.copyOf ? `${x.copyOf} (copy)` : x.name),
     current: S.liveInput ? inputLabel(S.liveInput) : name(cur), next: S.liveInput ? '' : name(nx), playing: !!S.playing,
-    black: !!S.black, logo: !!S.holding, message: S.msg || '', countdown: !!S.cd, clock: !!clk().on, qr: !!(qrS().on && qrS().url), qrReady: !!qrS().url, pip: !!pipS().on, pipReady: !!(native && S.inputs.length) };
+    black: !!S.black, logo: !!S.holding, message: S.msg || '', countdown: !!S.cd, clock: !!clk().on, qr: !!(qrS().on && qrS().url), qrReady: !!qrS().url, pip: !!pipS().on, pipReady: !!(native && S.inputs.length), cornerLogo: !!(clogoS().on && cornerImage()), cornerLogoReady: !!cornerImage(), musicReady: !!musicFor(p).length, music: !!M.want, musicTrack: M.track || '' };
 }
 let remoteKey = '';
 function sendRemoteState(){
@@ -5125,6 +5380,9 @@ native?.onRemoteCmd?.(({ cmd, arg }) => {
   else if (cmd === 'clock') setClockOpt({ on: !clk().on });
   else if (cmd === 'qr') { if (qrS().url) setQrOpt({ on: !qrS().on }); }
   else if (cmd === 'pip') setPipOpt({ on: !pipS().on });
+  else if (cmd === 'cornerLogo') { if (cornerImage()) setCornerLogoOpt({ on: !clogoS().on }); }
+  else if (cmd === 'music') setMusic(!M.want);
+  else if (cmd === 'musicNext') { if (M.list.length) nextSong(); else setMusic(true); }
   else if (cmd === 'playlist' && Number.isInteger(arg) && S.lib[arg]) playPlaylist(arg);
   sendRemoteState();
 });
@@ -5151,7 +5409,7 @@ native?.onPhoneFile?.(async f => {
 });
 
 /* ---------- About ---------- */
-const APP_VERSION = '1.17.3', PDFJS_VERSION = '6.5.438';
+const APP_VERSION = '1.18.0', PDFJS_VERSION = '6.5.438';
 /* ---------- asking for feedback: after LoopCast has run a show on 3 different days, never during a show ---------- */
 function noteUseDay(){
   const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -5305,6 +5563,7 @@ function handleKey(key){
   else if (key === 'c' || key === 'C') toggleClock();
   else if (key === 'p' || key === 'P') togglePip();
   else if (key === 'q' || key === 'Q') qrS().on ? setQrOpt({ on:false }) : askQr();
+  else if (key === 'l' || key === 'L') toggleCornerLogo();
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && document.body.classList.contains('settings')) { closeSettings(); return; }
