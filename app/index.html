@@ -191,6 +191,7 @@ main{display:grid;grid-template-columns:232px 1fr;height:calc(100% - 60px)}
 /* Background music: a small player under the now-playing line. */
 .musicbar{display:flex;align-items:center;gap:8px;margin-top:8px;min-width:0}
 .musicbar .key.icon.sm{width:30px;height:30px;padding:0;flex:none}
+.musicbar #musicBtn{width:auto;padding:0 11px 0 9px;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .musicbar #musicBtn[aria-pressed="true"]{color:var(--tally);border-color:var(--tally)}
 .musicbar .mtrack{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;color:var(--muted)}
 .musicbar input[type=range]{width:84px;flex:none}
@@ -3803,10 +3804,11 @@ function viewPlaylist(i){
 // Put a playlist on the projector, optionally starting at a given item.
 function playPlaylist(i, startIdx = null){
   S.viewInput = null;
+  if (window.__loopcastMusic) M.kick = true; // start the music with this playlist (renderTransport)
   const same = i === S.plIndex && S.pos >= 0 && !S.liveInput;
   S.plIndex = S.view = i; settings.playlist = pl().key; save();
   if (S.holding && S.ended) setHold(false);
-  if (same && startIdx == null) { if (!S.playing) setPlaying(true); renderPlaylists(); renderGrid(); return; }
+  if (same && startIdx == null) { if (!S.playing) setPlaying(true); else renderTransport(); renderPlaylists(); renderGrid(); return; }
   if (!same) buildOrder();
   if (!S.order.length) { renderPlaylists(); renderGrid(); toast(`Every item in ${pl().name} is hidden. Show at least one to play it.`); return; }
   S.pos = -1; S.ended = false;
@@ -4199,8 +4201,9 @@ function renderTransport(){
   if (window.__loopcastMusic) { // the music player is set up further down
     syncMusicList();
     // "Start music with the show": the moment the slides start playing.
-    if (S.playing && !M.showWasPlaying && mus().withShow && !M.want && musicFor(pl()).length) setMusic(true);
-    M.showWasPlaying = S.playing;
+    // Starting a playlist (double-click, the phone) counts too, even if the slides were already rolling.
+    if (S.playing && (!M.showWasPlaying || M.kick) && mus().withShow && !M.want && musicFor(pl()).length) setMusic(true);
+    M.showWasPlaying = S.playing; M.kick = false;
     paintMusic();
   }
   const has = !!(pl() && pl().items.length);
@@ -5225,7 +5228,26 @@ $('#phone').addEventListener('click', e => { if (e.target.id === 'phone') closeP
 $('#phone').addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); closePhone(); } e.stopPropagation(); });
 /* ---------- background music: audio files from the folder, under the slides ---------- */
 const musicEl = new Audio(); musicEl.preload = 'auto';
-const M = { list:[], sig:'', order:[], idx:-1, want:false, gain:0, url:null, track:'', switching:null, paused:false };
+const M = { list:[], sig:'', order:[], idx:-1, want:false, gain:0, url:null, track:'', switching:null, paused:false, listSig:'', resume:{}, seek:0 };
+// Fades run on the audio thread (a Web Audio gain with smooth curves), not in volume steps, so they don't
+// click or jump. If Web Audio isn't available, fall back to stepping the volume.
+let MA = null;
+function musicGraph(){
+  if (MA !== null) return MA;
+  try {
+    const ctx = new AudioContext(), g = ctx.createGain();
+    g.gain.value = 0;
+    ctx.createMediaElementSource(musicEl).connect(g).connect(ctx.destination);
+    musicEl.volume = 1;
+    MA = { ctx, g, target: 0 };
+    const sink = mus().sink; if (sink && ctx.setSinkId) ctx.setSinkId(sink).catch(() => {});
+  } catch { MA = false; }
+  return MA;
+}
+function musicSink(id){
+  if (MA && MA.ctx.setSinkId) return MA.ctx.setSinkId(id || '');
+  return musicEl.setSinkId(id);
+}
 const mus = () => ({ ...DEFAULTS.music, ...(settings.music || {}) });
 function setMusicOpt(patch){ settings.music = { ...mus(), ...patch }; save(); paintMusic(); }
 const musicFor = p => (p?.music?.length ? p.music : S.musicShared) || [];
@@ -5245,10 +5267,25 @@ async function loadSong(){
   } catch (e) {
     // The browser wants a click before sound can start: keep the song ready; the music button starts it.
     if (e?.name === 'NotAllowedError') { M.want = false; M.track = songName(it); paintMusic(); return; }
+    // A newer song (or a seek) took over before this one started: nothing is wrong with the file.
+    if (e?.name === 'AbortError') return;
     M.track = ''; toast(`Couldn’t play ${it.name.split('/').pop()}. Skipping it.`); setTimeout(() => nextSong(), 400);
   }
   paintMusic();
 }
+// Each playlist's music picks up where it left off (song and spot) when you come back to it.
+function useList(list){
+  if (M.list.length && M.listSig) M.resume[M.listSig] = { order: M.order, idx: M.idx, time: musicEl.currentTime || 0 };
+  const sig = list.map(it => it.name).join('|'), r = M.resume[sig];
+  M.list = list; M.listSig = sig;
+  if (r && r.order.length === list.length) { M.order = r.order; M.idx = r.idx; M.seek = r.time; }
+  else { M.order = musicOrder(list.length); M.idx = 0; M.seek = 0; }
+  if (list.length) loadSong();
+}
+musicEl.addEventListener('loadedmetadata', () => {
+  const t = M.seek; M.seek = 0;
+  if (t > 0 && (!isFinite(musicEl.duration) || t < musicEl.duration - 3)) musicEl.currentTime = t;
+});
 function nextSong(){
   if (!M.list.length) return;
   M.idx++;
@@ -5262,15 +5299,15 @@ function syncMusicList(){
   if (sig === M.sig) return;
   const first = !M.sig;
   M.sig = sig;
-  if (!list.length) { M.list = []; M.want = false; paintMusic(); return; }
-  if (first || !M.want || M.gain < 0.02) { M.list = list; M.order = musicOrder(list.length); M.idx = 0; loadSong(); }
+  if (!list.length) { useList([]); M.want = false; paintMusic(); return; }
+  if (first || !M.want || M.gain < 0.02) useList(list);
   else M.switching = list; // fade out first; the tick swaps the songs at silence
   paintMusic();
 }
 function setMusic(on){
   if (on && !musicFor(pl()).length) { toast('No music in this folder yet. Put MP3s in a playlist folder, or in a folder named Music.'); return; }
   M.want = on; M.paused = false; if (on) M.started = true;
-  if (on) { syncMusicList(); if (!musicEl.src) { M.list = musicFor(pl()); M.order = musicOrder(M.list.length); M.idx = 0; loadSong(); } else musicEl.play().catch(() => {}); }
+  if (on) { const A = musicGraph(); if (A && A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); syncMusicList(); if (!musicEl.src) useList(musicFor(pl())); else musicEl.play().catch(() => {}); }
   paintMusic(); sendRemoteState?.();
 }
 // The volume follows the situation: the music's own volume, down for video sound, out for Black or a playlist switch.
@@ -5283,10 +5320,25 @@ function musicTarget(){
   return vidSound ? o.vol * 0.12 : o.vol;
 }
 setInterval(() => {
-  const target = musicTarget(), step = 0.04;
-  M.gain = Math.abs(target - M.gain) <= step ? target : M.gain + Math.sign(target - M.gain) * step;
-  musicEl.volume = Math.max(0, Math.min(1, M.gain));
-  if (M.switching && M.gain <= 0.001) { M.list = M.switching; M.switching = null; M.order = musicOrder(M.list.length); M.idx = 0; loadSong(); }
+  const target = musicTarget(), A = MA;
+  if (A) {
+    if (M.want && A.ctx.state === 'suspended') A.ctx.resume().catch(() => {});
+    if (target !== A.target) {
+      // Fade in over about 2 seconds, out over about 1.5; ducking for video and volume changes use the same curves.
+      const t = A.ctx.currentTime, p = A.g.gain;
+      p.cancelScheduledValues(t); p.setValueAtTime(p.value, t);
+      p.setTargetAtTime(target, t, target > p.value ? 0.45 : 0.28);
+      A.target = target;
+    }
+    // Close enough to silence (below about -48 dB): settle at zero so the song can pause or change.
+    if (target === 0 && A.g.gain.value < 0.004 && A.g.gain.value > 0) { A.g.gain.cancelScheduledValues(A.ctx.currentTime); A.g.gain.setValueAtTime(0, A.ctx.currentTime); }
+    M.gain = target === 0 && A.g.gain.value < 0.004 ? 0 : A.g.gain.value;
+  } else {
+    const step = 0.02;
+    M.gain = Math.abs(target - M.gain) <= step ? target : M.gain + Math.sign(target - M.gain) * step;
+    musicEl.volume = Math.max(0, Math.min(1, M.gain * M.gain / Math.max(0.01, mus().vol)));
+  }
+  if (M.switching && M.gain <= 0.001) { const next = M.switching; M.switching = null; useList(next); }
   const shouldPlay = M.want && M.list.length && (M.gain > 0.001 || target > 0);
   if (shouldPlay && musicEl.paused && musicEl.src && !M.paused) musicEl.play().catch(() => {});
   if (!shouldPlay && !musicEl.paused && M.gain <= 0.001) musicEl.pause();
@@ -5296,8 +5348,8 @@ function paintMusic(){
   $('#musicBar').hidden = !has;
   const on = M.want;
   const b = $('#musicBtn'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Pause music' : 'Play music');
-  b.innerHTML = on ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
-                   : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+  b.innerHTML = on ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg><span>Pause music</span>'
+                   : '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg><span>Play music</span>';
   const n = musicFor(pl()).length;
   $('#musicTrack').textContent = !has ? '' : on && M.track ? '♪ ' + M.track : M.started && M.track ? 'Paused · ' + M.track : `Music: ${n} song${n === 1 ? '' : 's'}`;
   const o = mus();
@@ -5322,12 +5374,12 @@ async function fillMusicSinks(){
   $('#musicSink').innerHTML = '<option value="">The computer’s default speaker</option>' + outs.filter(d => d.deviceId !== 'default' && d.deviceId !== 'communications')
     .map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || 'Speaker ' + (i + 1))}</option>`).join('');
   $('#musicSink').value = outs.some(d => d.deviceId === cur) ? cur : '';
-  musicEl.setSinkId($('#musicSink').value).catch(() => {});
+  musicSink($('#musicSink').value).catch(() => {});
 }
-$('#musicSink').onchange = e => { setMusicOpt({ sink: e.target.value }); musicEl.setSinkId(e.target.value).catch(() => toast('Couldn’t switch to that speaker.')); };
+$('#musicSink').onchange = e => { setMusicOpt({ sink: e.target.value }); musicSink(e.target.value).catch(() => toast('Couldn’t switch to that speaker.')); };
 navigator.mediaDevices?.addEventListener?.('devicechange', fillMusicSinks);
 fillMusicSinks(); paintMusic();
-window.__loopcastMusic = { M, musicEl, musicTarget }; // for tests
+window.__loopcastMusic = { M, musicEl, musicTarget, graph: () => MA }; // for tests
 
 // Phone remote (Pro): the phone runs the show over Wi-Fi; LoopCast reports what's playing.
 function renderRemote(body, i){
@@ -5409,7 +5461,7 @@ native?.onPhoneFile?.(async f => {
 });
 
 /* ---------- About ---------- */
-const APP_VERSION = '1.18.0', PDFJS_VERSION = '6.5.438';
+const APP_VERSION = '1.18.1', PDFJS_VERSION = '6.5.438';
 /* ---------- asking for feedback: after LoopCast has run a show on 3 different days, never during a show ---------- */
 function noteUseDay(){
   const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
