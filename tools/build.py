@@ -17,6 +17,11 @@ DL_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="c
 
 ORG = {"@type": "Organization", "@id": f"{SITE}/#org", "name": "Treetop Business Solutions", "email": "hello@loopcast.space", "telephone": "+1-405-486-0215",
        "address": {"@type": "PostalAddress", "addressLocality": "Oklahoma City", "addressRegion": "OK", "addressCountry": "US"}}
+VIDEO = {"@type": "VideoObject", "name": "Looping Slideshow for Event Screens – No Internet Needed | LoopCast",
+         "description": "A one-minute walkthrough of LoopCast: folders become playlists, background music, countdowns and messages, a live camera picture-in-picture and a corner logo, all offline.",
+         "thumbnailUrl": ["https://i.ytimg.com/vi/u9ThUGepZfM/maxresdefault.jpg", "https://i.ytimg.com/vi/u9ThUGepZfM/hqdefault.jpg"],
+         "uploadDate": "2026-12-07", "duration": "PT1M", "contentUrl": "https://www.youtube.com/watch?v=u9ThUGepZfM",
+         "embedUrl": "https://www.youtube-nocookie.com/embed/u9ThUGepZfM", "publisher": {"@id": "https://loopcast.space/#org"}}
 APP = {"@type": "SoftwareApplication", "@id": f"{SITE}/#app", "sameAs": ["https://alternativeto.net/software/loopcast/about/", "https://ko-fi.com/loopcast", "https://github.com/MBurleson33/loopcast-site"], "name": "LoopCast",
        "url": f"{SITE}/", "image": f"{SITE}/assets/icon-512.png", "screenshot": f"{SITE}/assets/operator.webp",
        "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Digital signage and presentation software",
@@ -241,7 +246,7 @@ def build():
     home = open(os.path.join(ROOT, 'tools', 'home.html')).read().replace('{{GET}}', home_faq + get_home.strip())
     out = head('LoopCast: free app to loop pictures, videos and PDFs on a projector or TV',
                'LoopCast is a free app that plays your pictures, videos and PDFs on a projector or TV, on repeat. For conferences, churches, trade show booths and lobby TVs. Windows, Mac or browser.',
-               '/', ld=[ORG, APP, {"@type": "WebSite", "@id": f"{SITE}/#site", "name": "LoopCast", "url": f"{SITE}/", "publisher": {"@id": f"{SITE}/#org"}}, HOME_FAQ[1]])
+               '/', ld=[ORG, APP, {"@type": "WebSite", "@id": f"{SITE}/#site", "name": "LoopCast", "url": f"{SITE}/", "publisher": {"@id": f"{SITE}/#org"}}, HOME_FAQ[1], VIDEO])
     out += header(home=True) + '\n' + home + FOOTER.replace('</footer>\n', '</footer>\n<script src="/assets/testimonials.js" defer></script>\n') + '''
 </body>
 </html>
