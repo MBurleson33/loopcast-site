@@ -53,6 +53,31 @@
     </figure>
   </section>
 
+  <section class="s wrap real" id="video">
+    <h2 class="big">See it in three minutes.</h2>
+    <p class="hint">Folders become playlists, music fades in and out, and a live camera sits in the corner while the slides keep rolling.</p>
+    <div class="yt" data-id="u9ThUGepZfM">
+      <button type="button" class="yt-play" aria-label="Play the LoopCast demo video">
+        <img src="https://i.ytimg.com/vi/u9ThUGepZfM/maxresdefault.jpg" width="1280" height="720" alt="LoopCast demo video" loading="lazy" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/u9ThUGepZfM/hqdefault.jpg'">
+        <span class="yt-btn" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+      </button>
+    </div>
+    <p class="hint" style="margin-top:16px"><a href="https://youtu.be/u9ThUGepZfM" target="_blank" rel="noopener" style="color:var(--lit)">Watch on YouTube</a></p>
+  </section>
+  <script>
+    document.querySelectorAll('.yt').forEach(function (box) {
+      box.querySelector('.yt-play').addEventListener('click', function () {
+        var f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + box.dataset.id + '?autoplay=1&rel=0&modestbranding=1';
+        f.title = 'LoopCast demo video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.allowFullscreen = true;
+        box.innerHTML = ''; box.appendChild(f);
+        try { window.goatcounter && goatcounter.count({ path: 'video-play', title: 'Demo video play', event: true }); } catch (e) {}
+      });
+    });
+  </script>
+
   <section class="s wrap">
     <h2 class="big" style="text-align:center;margin:0 auto;max-width:16ch">As easy as one, two, three.</h2>
     <ol class="simple">
