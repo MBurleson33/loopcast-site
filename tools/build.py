@@ -144,7 +144,7 @@ GET = f'''<section id="download" class="s wrap">
       <a class="dl" href="{REL}LoopCast-Mac.dmg"><b>Download for Mac</b><span>macOS 12 or later, Apple silicon or Intel</span></a>
       <a class="dl alt" href="/app/" target="_blank" rel="noopener"><b>Open in your browser</b><span>Nothing to install</span></a>
     </div>
-    <p>Your computer will show a security warning the first time you open it. That’s expected. <a href="/install/">Here’s why, and what to click</a>.</p>
+    <p>The Mac app is signed and notarized by Apple, so it opens like any other app. On Windows you’ll see a security warning the first time. That’s expected. <a href="/install/">Here’s why, and what to click</a>.</p>
   </div>
 </section>
 '''
@@ -158,7 +158,7 @@ def crumbs_ld(path, name):
 
 BLURBS = {'/guides/': 'Step-by-step how-tos', '/features/': 'Everything LoopCast can do', '/uses/': 'Conferences, churches, booths, lobbies', '/conferences/': 'Walk-in loops, agendas and sponsors', '/churches/': 'Pre-service announcement loops',
           '/trade-shows/': 'All-day loops on the booth TV', '/digital-signage/': 'Lobby, hallway and office screens', '/propresenter-alternative/': 'An honest comparison',
-          '/install/': 'Why Windows and Mac warn you, and what to do', '/faq/': 'Projectors, files, installs'}
+          '/install/': 'Install steps, and the Windows warning explained', '/faq/': 'Projectors, files, installs'}
 TITLES = dict(PAGES_NAV)
 TITLES['/propresenter-alternative/'] = 'LoopCast vs ProPresenter'
 for _p, _t, _d, _g in GUIDES:
@@ -215,9 +215,9 @@ FAQS = [
     ("Can I show a camera in the corner of the slides?", "Yes, in the desktop app. Picture in picture puts a webcam or USB HDMI capture device in a corner of the screen while the slides keep changing behind it. Choose the camera, corner, size, shape and border in Settings › Picture in picture, then press PiP (or P). This is a Pro feature, free while LoopCast is in its launch."),
     ("Can I send photos from my phone?", "Yes, in the desktop app. Click From phone and LoopCast shows a QR code. Scan it with a phone on the same Wi-Fi, pick photos, videos or a PDF, and they arrive in a Phone uploads playlist within seconds. Nothing goes on screen until you choose Show now. Some guest and venue networks block devices from reaching each other; if the phone can’t connect, try another network."),
     ("Can I show a presenter’s laptop or a camera?", "Yes. Plug it into a USB HDMI capture stick and it shows up under Inputs. Preview it, then put it on screen with one click. The playlist waits underneath, and Logo and Black still work."),
-    ("Does it work on a Mac?", "Yes, on macOS 12 or later, on Apple silicon and Intel Macs. The first time you open it, go to System Settings › Privacy & Security and choose Open Anyway."),
+    ("Does it work on a Mac?", "Yes, on macOS 12 or later, on Apple silicon and Intel Macs. The Mac app is signed by Treetop Business Solutions and notarized by Apple, so it opens like any other app: drag it to Applications and open it."),
     ("Can I use it without installing anything?", "Yes. Open in your browser runs the full player in any modern browser. The desktop app adds a few conveniences, like opening the projector window fullscreen on its own."),
-    ("Why does my computer warn me when I install it?", "LoopCast isn’t signed with a paid developer certificate yet. Without one, Windows and macOS can’t confirm who made the app, so they ask you to confirm the first time. The warning is about an unverified publisher; it doesn’t mean the app was found to be harmful. Download it only from loopcast.space. The Installing LoopCast page explains each step. On Windows choose More info, then Run anyway. On a Mac, go to System Settings › Privacy & Security and choose Open Anyway."),
+    ("Why does Windows warn me when I install it?", "The Windows installer isn’t signed with a developer certificate yet, so Windows can’t confirm who made it and asks you to confirm the first time. The warning is about an unverified publisher; it doesn’t mean the app was found to be harmful. Download it only from loopcast.space and choose More info, then Run anyway. The Installing LoopCast page explains each step. The Mac app is already signed and notarized by Apple, so Macs open it without a warning."),
     ("How do I get help or send feedback?", "Email hello@loopcast.space or call 405-486-0215. When you email, include your version number (click the LoopCast logo in the app to see it) and whether you use Windows, Mac or the browser version."),
     ("How do I show a logo between sessions?", "Put an image named logo.png in the main media folder. Press Logo (or H) to cover the screen with it while the playlist keeps its place underneath. A playlist can also end on the logo by itself."),
 ]
@@ -433,20 +433,20 @@ def build():
          'Questions, answered.', 'Everything people usually ask before their first event with LoopCast.', body, extra_ld=[faq_ld], wide=True)
 
     # ---------- install / security warning ----------
-    page('/install/', 'Installing LoopCast', 'Installing LoopCast: the Windows and Mac security warning, explained',
-         'Why Windows SmartScreen and macOS warn you when you open LoopCast, what that means, and step-by-step instructions to install it safely.',
-         'About the security warning.',
-         'Windows and macOS will warn you the first time you open LoopCast. Here’s why, what it does and doesn’t mean, and how to get past it.',
+    page('/install/', 'Installing LoopCast', 'Installing LoopCast on Windows and Mac, and the Windows security warning explained',
+         'Step-by-step install for Windows and Mac. The Mac app is signed and notarized by Apple; here’s why Windows SmartScreen warns you and what that means.',
+         'Installing LoopCast.',
+         'On a Mac it installs like any other app. Windows will warn you the first time. Here’s why, what it does and doesn’t mean, and how to get past it.',
          '''      <div class="callout">
-        <p><strong>The short version:</strong> LoopCast isn’t signed with a paid developer certificate yet, so your computer can’t confirm who made it. That’s why you see a warning. It doesn’t mean the app was checked and found to be harmful. If you’d rather not install anything, <a href="/app/" target="_blank" rel="noopener">open LoopCast in your browser</a> instead.</p>
+        <p><strong>The short version:</strong> The Mac app is signed by Treetop Business Solutions and notarized by Apple, so Macs open it without a warning. The Windows installer isn’t signed with a developer certificate yet, so Windows can’t confirm who made it. That’s why you see a warning there. It doesn’t mean the app was checked and found to be harmful. If you’d rather not install anything, <a href="/app/" target="_blank" rel="noopener">open LoopCast in your browser</a> instead.</p>
       </div>
-      <h2>Why the warning appears</h2>
-      <p>Microsoft and Apple let developers “sign” their apps with a certificate that proves who published them. Certificates cost a yearly fee and require identity checks. LoopCast doesn’t have one yet.</p>
-      <p>When an app isn’t signed, Windows and macOS can’t confirm the publisher, so they stop and ask you before it runs the first time. That’s a reasonable default: it protects people from apps they didn’t mean to install. After you’ve allowed LoopCast once, it opens normally.</p>
+      <h2>Why the warning appears on Windows</h2>
+      <p>Microsoft and Apple let developers “sign” their apps with a certificate that proves who published them. Certificates cost a yearly fee and require identity checks. The Mac app has one, and Apple has checked it for malware (that’s called notarization). The Windows certificate is still on the way.</p>
+      <p>When an app isn’t signed, Windows can’t confirm the publisher, so it stops and asks you before it runs the first time. That’s a reasonable default: it protects people from apps they didn’t mean to install. After you’ve allowed LoopCast once, it opens normally.</p>
       <h2>What it does and doesn’t mean</h2>
       <ul>
         <li><strong>It means</strong> your computer doesn’t know who published the app.</li>
-        <li><strong>It doesn’t mean</strong> Windows or macOS scanned LoopCast and found a problem. Your antivirus and your computer’s built-in malware protection still check it like any other app.</li>
+        <li><strong>It doesn’t mean</strong> Windows scanned LoopCast and found a problem. Your antivirus and your computer’s built-in malware protection still check it like any other app.</li>
         <li><strong>It doesn’t change</strong> how LoopCast works once it’s open.</li>
       </ul>
       <h2>What LoopCast does on your computer</h2>
@@ -472,11 +472,10 @@ def build():
       <h2>Installing on a Mac</h2>
       <ol>
         <li>Download LoopCast-Mac.dmg, open it, and drag LoopCast into your Applications folder.</li>
-        <li>Open LoopCast from Applications. macOS will say it can’t verify the app. Choose <strong>Done</strong> (or <strong>OK</strong>).</li>
-        <li>Open <strong>System Settings › Privacy &amp; Security</strong>, scroll down to the Security section, and choose <strong>Open Anyway</strong> next to the message about LoopCast. Enter your password if asked.</li>
-        <li>Choose <strong>Open</strong> to confirm. From then on, LoopCast opens like any other app.</li>
+        <li>Open LoopCast from Applications. The first time, macOS reminds you it came from the internet and shows that Apple checked it for malware. Choose <strong>Open</strong>.</li>
+        <li>From then on, LoopCast opens like any other app. If you use a camera or capture device, macOS asks permission the first time you choose Find inputs.</li>
       </ol>
-      <p>On macOS 14 or earlier you can also Control-click LoopCast in Applications, choose Open, then choose Open again.</p>
+      <p>If you installed an older version and macOS still asks you to use Open Anyway, download the latest LoopCast-Mac.dmg from this page and replace the app in Applications.</p>
       <p>To uninstall, drag LoopCast from Applications to the Trash.</p>
       <h2>Prefer not to install?</h2>
       <p>The browser version is the same player and needs no install or security prompts. The desktop app adds a few conveniences, like opening the projector window fullscreen on its own. <a href="/app/" target="_blank" rel="noopener">Open LoopCast in your browser</a>.</p>''')
