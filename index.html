@@ -38,13 +38,51 @@
 
 <main id="top">
   <section class="wrap hero">
-    <h1>Your pictures and videos on the big screen, on repeat.</h1>
-    <p class="lede">LoopCast is a free app that plays your pictures, videos and PDFs on a projector or TV, over and over, for as long as you need.</p>
-    <div class="ctas">
-      <a class="btn solid" href="#download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download free</a>
-      <a class="btn ghost" href="/app/" target="_blank" rel="noopener">Try it in your browser</a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1>Your pictures and videos on the big screen, on repeat.</h1>
+        <p class="lede">LoopCast is a free app that plays your pictures, videos and PDFs on a projector or TV, over and over, for as long as you need.</p>
+        <div class="ctas">
+          <a class="btn solid" href="#download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download free</a>
+          <a class="btn ghost" href="/app/" target="_blank" rel="noopener">Try it in your browser</a>
+        </div>
+        <p class="hint" style="margin-top:18px">For Windows and Mac. No account needed.</p>
+      </div>
+      <div class="htv" id="tv" aria-hidden="true">
+        <div class="tv-glow" id="tvGlow"></div>
+        <div class="tv-set">
+          <div class="tv-screen">
+            <img class="tv-s on" data-glow="#1d4f9c" src="/assets/slide-welcome.webp" width="1280" height="720" alt="">
+            <img class="tv-s" data-glow="#1f6b45" src="/assets/slide-agenda.webp" width="1280" height="720" alt="" loading="lazy">
+            <div class="tv-s tv-count" data-glow="#b8321f"><span>Keynote starts in</span><b id="tvClock">4:59</b><em>Main hall · Doors open now</em></div>
+            <img class="tv-s" data-glow="#c9bd99" src="/assets/slide-sponsors.webp" width="1280" height="720" alt="" loading="lazy">
+            <img class="tv-s" data-glow="#5b2a6e" src="/assets/slide-wifi.webp" width="1280" height="720" alt="" loading="lazy">
+            <img class="tv-s" data-glow="#d4502e" src="/assets/slide-photos.webp" width="1280" height="720" alt="" loading="lazy">
+            <img class="tv-logo" src="/assets/mark.svg" width="104" height="88" alt="">
+            <div class="tv-bar"><i id="tvBar"></i></div>
+          </div>
+        </div>
+        <div class="tv-stand"></div>
+        <div class="tv-tag"><span class="dot pulse"></span>On repeat <span class="tv-tag-sep">·</span> <span id="tvName">Walk-in</span></div>
+      </div>
     </div>
-    <p class="hint" style="margin-top:18px">For Windows and Mac. No account needed.</p>
+    <script>
+      (function () {
+        var tv = document.getElementById('tv'); if (!tv) return;
+        var slides = tv.querySelectorAll('.tv-s'), glow = document.getElementById('tvGlow'), bar = document.getElementById('tvBar'), clock = document.getElementById('tvClock');
+        var names = ['Walk-in', 'Walk-in', 'Countdown', 'Sponsors', 'Walk-in', 'Walk-in'], i = 0, HOLD = 4200;
+        var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        function show(n) {
+          slides[i].classList.remove('on'); i = n; slides[i].classList.add('on');
+          glow.style.background = 'radial-gradient(closest-side, ' + slides[i].getAttribute('data-glow') + ', transparent)';
+          document.getElementById('tvName').textContent = names[i] || 'Walk-in';
+          if (!still) { bar.style.transition = 'none'; bar.style.width = '0'; void bar.offsetWidth; bar.style.transition = 'width ' + HOLD + 'ms linear'; bar.style.width = '100%'; }
+        }
+        var secs = 299; setInterval(function () { secs = secs > 0 ? secs - 1 : 299; clock.textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'); }, 1000);
+        show(0);
+        if (!still) setInterval(function () { if (!document.hidden) show((i + 1) % slides.length); }, HOLD);
+      })();
+    </script>
 
     <figure class="mockwrap" id="demo" aria-label="LoopCast playing a walk-in playlist on a projector">
       <div class="glow" id="glow" aria-hidden="true"></div>
