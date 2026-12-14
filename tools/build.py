@@ -514,6 +514,35 @@ def build():
     # Where the share form's hidden frame lands after FormSubmit has the message (never shown to anyone).
     open(os.path.join(ROOT, 'feedback', 'sent.html'), 'w').write('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Sent</title><p>Sent.</p>\n')
 
+    # ---------- thanks (Polar's success page after checkout; noindex, not in the sitemap or nav) ----------
+    out = head('Thank you | LoopCast', 'Your LoopCast license and how to use it.', '/thanks/', noindex=True) + header() + '''<main>
+  <div class="wrap hero" style="padding-bottom:24px">
+    <span class="pill"><span class="dot"></span>Thank you</span>
+    <h1>You’re all set.</h1>
+    <p class="lede">Your LoopCast license key is in the email from Polar. Keep it: that’s all you need.</p>
+  </div>
+  <section class="wrap prose" style="padding-bottom:clamp(64px,8vw,120px)">
+    <h2>When to use your key</h2>
+    <p>LoopCast 2.0 arrives <strong>January 15</strong>. Until then, keep using LoopCast as you do now; there’s nothing to enter yet. When you update to 2.0, it asks for your license once:</p>
+    <ol>
+      <li><strong>Find your key.</strong> It’s in the email from Polar and starts with <code>LOOPCAST-</code>. Can’t find it? Check spam, or open Polar’s customer portal with the link in that email.</li>
+      <li><strong>Open LoopCast 2.0</strong> on the computer that runs your screens. Don’t have LoopCast yet? <a href="/#download">Download it for Windows or Mac</a>.</li>
+      <li><strong>Paste your key and click Activate.</strong> It needs the internet this once; after that LoopCast works offline.</li>
+    </ol>
+    <h2>Good to know</h2>
+    <ul>
+      <li><strong>One license, one computer.</strong> Moving to a new computer later? Release the license on the old one, then activate it on the new one.</li>
+      <li><strong>Old computer gone?</strong> Free the license from Polar’s customer portal (the link is in your email), or email us.</li>
+      <li><strong>Every feature is included</strong>: playlists, music, countdowns and messages, QR codes, picture in picture, the corner logo and the phone remote.</li>
+    </ul>
+    <p>Need help? Email <a href="mailto:hello@loopcast.space">hello@loopcast.space</a> or call <a href="tel:+14054860215">405-486-0215</a>.</p>
+    <div class="ctas" style="margin-top:28px"><a class="btn solid" href="/">Back to LoopCast</a></div>
+  </section>
+</main>
+''' + FOOTER + '</body>\n</html>\n'
+    os.makedirs(os.path.join(ROOT, 'thanks'), exist_ok=True)
+    open(os.path.join(ROOT, 'thanks', 'index.html'), 'w').write(out)
+
     # ---------- 404 ----------
     out = head('Page not found | LoopCast', 'This page doesn’t exist.', '/404.html', noindex=True) + header() + '''<main>
   <div class="wrap hero" style="padding-bottom:clamp(64px,8vw,120px)">
