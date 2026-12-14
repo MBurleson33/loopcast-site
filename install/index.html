@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Installing LoopCast on Windows and Mac, and the Windows security warning explained</title>
-<meta name="description" content="Step-by-step install for Windows and Mac. The Mac app is signed and notarized by Apple; here’s why Windows SmartScreen warns you and what that means.">
+<meta name="description" content="Step-by-step install for Windows and Mac. Both are signed by Treetop Business Solutions; here’s why Windows SmartScreen may still ask you to confirm and what that means.">
 <link rel="canonical" href="https://loopcast.space/install/">
 <meta property="og:site_name" content="LoopCast">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Installing LoopCast on Windows and Mac, and the Windows security warning explained">
-<meta property="og:description" content="Step-by-step install for Windows and Mac. The Mac app is signed and notarized by Apple; here’s why Windows SmartScreen warns you and what that means.">
+<meta property="og:description" content="Step-by-step install for Windows and Mac. Both are signed by Treetop Business Solutions; here’s why Windows SmartScreen may still ask you to confirm and what that means.">
 <meta property="og:url" content="https://loopcast.space/install/">
 <meta property="og:image" content="https://loopcast.space/assets/og-logo.jpg">
 <meta property="og:image:width" content="1200">
@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="The LoopCast logo on a black background.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Installing LoopCast on Windows and Mac, and the Windows security warning explained">
-<meta name="twitter:description" content="Step-by-step install for Windows and Mac. The Mac app is signed and notarized by Apple; here’s why Windows SmartScreen warns you and what that means.">
+<meta name="twitter:description" content="Step-by-step install for Windows and Mac. Both are signed by Treetop Business Solutions; here’s why Windows SmartScreen may still ask you to confirm and what that means.">
 <meta name="twitter:image" content="https://loopcast.space/assets/og-logo.jpg">
 <meta name="theme-color" content="#0c0d10">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -40,19 +40,19 @@
     <p class="crumbs"><a href="/">LoopCast</a> › Installing LoopCast</p>
     <div class="page-hero">
       <h1>Installing LoopCast.</h1>
-      <p>On a Mac it installs like any other app. Windows will warn you the first time. Here’s why, what it does and doesn’t mean, and how to get past it.</p>
+      <p>Both versions are signed by Treetop Business Solutions. On a Mac it installs like any other app; Windows may still ask you to confirm for a while. Here’s why, and what to click.</p>
       <div class="ctas"><a class="btn solid" href="#download"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Download free</a><a class="btn ghost" href="/app/" target="_blank" rel="noopener">Open in your browser</a></div>
     </div>
     <div class="prose">
       <div class="callout">
-        <p><strong>The short version:</strong> The Mac app is signed by Treetop Business Solutions and notarized by Apple, so Macs open it without a warning. The Windows installer isn’t signed with a developer certificate yet, so Windows can’t confirm who made it. That’s why you see a warning there. It doesn’t mean the app was checked and found to be harmful. If you’d rather not install anything, <a href="/app/" target="_blank" rel="noopener">open LoopCast in your browser</a> instead.</p>
+        <p><strong>The short version:</strong> The Mac app is signed by Treetop Business Solutions and notarized by Apple, so Macs open it without a warning. The Windows installer is signed by Treetop Business Solutions, LLC too. Because that signature is new, Windows SmartScreen may still ask you to confirm for a while. It doesn’t mean the app was checked and found to be harmful. If you’d rather not install anything, <a href="/app/" target="_blank" rel="noopener">open LoopCast in your browser</a> instead.</p>
       </div>
-      <h2>Why the warning appears on Windows</h2>
-      <p>Microsoft and Apple let developers “sign” their apps with a certificate that proves who published them. Certificates cost a yearly fee and require identity checks. The Mac app has one, and Apple has checked it for malware (that’s called notarization). The Windows certificate is still on the way.</p>
-      <p>When an app isn’t signed, Windows can’t confirm the publisher, so it stops and asks you before it runs the first time. That’s a reasonable default: it protects people from apps they didn’t mean to install. After you’ve allowed LoopCast once, it opens normally.</p>
+      <h2>Why Windows may still ask you to confirm</h2>
+      <p>Microsoft and Apple let developers “sign” their apps with a certificate that proves who published them. Certificates cost a yearly fee and require identity checks. Both LoopCast apps are signed by Treetop Business Solutions, LLC, and Apple has also checked the Mac app for malware (that’s called notarization).</p>
+      <p>Windows SmartScreen goes one step further: it also looks at how many people have already run an app with that signature. LoopCast’s Windows signature is new, so until enough people have installed it, SmartScreen may say the app isn’t commonly downloaded and ask you to confirm. After you’ve allowed LoopCast once, it opens normally, and the notice fades out on its own over time.</p>
       <h2>What it does and doesn’t mean</h2>
       <ul>
-        <li><strong>It means</strong> your computer doesn’t know who published the app.</li>
+        <li><strong>It means</strong> Windows hasn’t seen many people run this signed app yet. Choose More info and you’ll see the publisher: Treetop Business Solutions, LLC.</li>
         <li><strong>It doesn’t mean</strong> Windows scanned LoopCast and found a problem. Your antivirus and your computer’s built-in malware protection still check it like any other app.</li>
         <li><strong>It doesn’t change</strong> how LoopCast works once it’s open.</li>
       </ul>
@@ -72,7 +72,7 @@
       <h2>Installing on Windows</h2>
       <ol>
         <li>Download LoopCast-Setup.exe. If your browser says the file isn’t commonly downloaded, choose <strong>Keep</strong> (in Edge, open the … menu next to the download, choose Keep, then Keep anyway).</li>
-        <li>Open the file. If a blue window says <strong>“Windows protected your PC,”</strong> choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li>Open the file. If a blue window says <strong>“Windows protected your PC,”</strong> choose <strong>More info</strong>, check that the publisher says <strong>Treetop Business Solutions, LLC</strong>, then choose <strong>Run anyway</strong>.</li>
         <li>Follow the installer. LoopCast opens when it’s done and appears in your Start menu.</li>
       </ol>
       <p>To uninstall, go to Settings › Apps › Installed apps, find LoopCast and choose Uninstall.</p>
@@ -98,7 +98,7 @@
       <a class="dl" href="https://github.com/MBurleson33/loopcast-site/releases/latest/download/LoopCast-Mac.dmg"><b>Download for Mac</b><span>macOS 12 or later, Apple silicon or Intel</span></a>
       <a class="dl alt" href="/app/" target="_blank" rel="noopener"><b>Open in your browser</b><span>Nothing to install</span></a>
     </div>
-    <p>The Mac app is signed and notarized by Apple, so it opens like any other app. On Windows you’ll see a security warning the first time. That’s expected. <a href="/install/">Here’s why, and what to click</a>.</p>
+    <p>Both versions are signed by Treetop Business Solutions, and the Mac app is notarized by Apple. While the new Windows signature builds a track record, Windows may still ask you to confirm the first time. <a href="/install/">Here’s what to click</a>.</p>
   </div>
 </section>
 
