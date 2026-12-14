@@ -144,7 +144,7 @@ GET = f'''<section id="download" class="s wrap">
       <a class="dl" href="{REL}LoopCast-Mac.dmg"><b>Download for Mac</b><span>macOS 12 or later, Apple silicon or Intel</span></a>
       <a class="dl alt" href="/app/" target="_blank" rel="noopener"><b>Open in your browser</b><span>Nothing to install</span></a>
     </div>
-    <p>The Mac app is signed and notarized by Apple, so it opens like any other app. On Windows you’ll see a security warning the first time. That’s expected. <a href="/install/">Here’s why, and what to click</a>.</p>
+    <p>Both versions are signed by Treetop Business Solutions, and the Mac app is notarized by Apple. While the new Windows signature builds a track record, Windows may still ask you to confirm the first time. <a href="/install/">Here’s what to click</a>.</p>
   </div>
 </section>
 '''
@@ -217,7 +217,7 @@ FAQS = [
     ("Can I show a presenter’s laptop or a camera?", "Yes. Plug it into a USB HDMI capture stick and it shows up under Inputs. Preview it, then put it on screen with one click. The playlist waits underneath, and Logo and Black still work."),
     ("Does it work on a Mac?", "Yes, on macOS 12 or later, on Apple silicon and Intel Macs. The Mac app is signed by Treetop Business Solutions and notarized by Apple, so it opens like any other app: drag it to Applications and open it."),
     ("Can I use it without installing anything?", "Yes. Open in your browser runs the full player in any modern browser. The desktop app adds a few conveniences, like opening the projector window fullscreen on its own."),
-    ("Why does Windows warn me when I install it?", "The Windows installer isn’t signed with a developer certificate yet, so Windows can’t confirm who made it and asks you to confirm the first time. The warning is about an unverified publisher; it doesn’t mean the app was found to be harmful. Download it only from loopcast.space and choose More info, then Run anyway. The Installing LoopCast page explains each step. The Mac app is already signed and notarized by Apple, so Macs open it without a warning."),
+    ("Why does Windows warn me when I install it?", "The Windows installer is signed by Treetop Business Solutions, LLC, so Windows shows a verified publisher. Microsoft’s SmartScreen also looks at how many people have run an app, and our signature is new, so for a while it may still say the app isn’t commonly downloaded. That’s about popularity, not safety. Download it only from loopcast.space and choose More info, then Run anyway. The notice goes away on its own as more people install it. The Mac app is signed and notarized by Apple, so Macs open it without a warning."),
     ("How do I get help or send feedback?", "Email hello@loopcast.space or call 405-486-0215. When you email, include your version number (click the LoopCast logo in the app to see it) and whether you use Windows, Mac or the browser version."),
     ("How do I show a logo between sessions?", "Put an image named logo.png in the main media folder. Press Logo (or H) to cover the screen with it while the playlist keeps its place underneath. A playlist can also end on the logo by itself."),
 ]
@@ -434,18 +434,18 @@ def build():
 
     # ---------- install / security warning ----------
     page('/install/', 'Installing LoopCast', 'Installing LoopCast on Windows and Mac, and the Windows security warning explained',
-         'Step-by-step install for Windows and Mac. The Mac app is signed and notarized by Apple; here’s why Windows SmartScreen warns you and what that means.',
+         'Step-by-step install for Windows and Mac. Both are signed by Treetop Business Solutions; here’s why Windows SmartScreen may still ask you to confirm and what that means.',
          'Installing LoopCast.',
-         'On a Mac it installs like any other app. Windows will warn you the first time. Here’s why, what it does and doesn’t mean, and how to get past it.',
+         'Both versions are signed by Treetop Business Solutions. On a Mac it installs like any other app; Windows may still ask you to confirm for a while. Here’s why, and what to click.',
          '''      <div class="callout">
-        <p><strong>The short version:</strong> The Mac app is signed by Treetop Business Solutions and notarized by Apple, so Macs open it without a warning. The Windows installer isn’t signed with a developer certificate yet, so Windows can’t confirm who made it. That’s why you see a warning there. It doesn’t mean the app was checked and found to be harmful. If you’d rather not install anything, <a href="/app/" target="_blank" rel="noopener">open LoopCast in your browser</a> instead.</p>
+        <p><strong>The short version:</strong> The Mac app is signed by Treetop Business Solutions and notarized by Apple, so Macs open it without a warning. The Windows installer is signed by Treetop Business Solutions, LLC too. Because that signature is new, Windows SmartScreen may still ask you to confirm for a while. It doesn’t mean the app was checked and found to be harmful. If you’d rather not install anything, <a href="/app/" target="_blank" rel="noopener">open LoopCast in your browser</a> instead.</p>
       </div>
-      <h2>Why the warning appears on Windows</h2>
-      <p>Microsoft and Apple let developers “sign” their apps with a certificate that proves who published them. Certificates cost a yearly fee and require identity checks. The Mac app has one, and Apple has checked it for malware (that’s called notarization). The Windows certificate is still on the way.</p>
-      <p>When an app isn’t signed, Windows can’t confirm the publisher, so it stops and asks you before it runs the first time. That’s a reasonable default: it protects people from apps they didn’t mean to install. After you’ve allowed LoopCast once, it opens normally.</p>
+      <h2>Why Windows may still ask you to confirm</h2>
+      <p>Microsoft and Apple let developers “sign” their apps with a certificate that proves who published them. Certificates cost a yearly fee and require identity checks. Both LoopCast apps are signed by Treetop Business Solutions, LLC, and Apple has also checked the Mac app for malware (that’s called notarization).</p>
+      <p>Windows SmartScreen goes one step further: it also looks at how many people have already run an app with that signature. LoopCast’s Windows signature is new, so until enough people have installed it, SmartScreen may say the app isn’t commonly downloaded and ask you to confirm. After you’ve allowed LoopCast once, it opens normally, and the notice fades out on its own over time.</p>
       <h2>What it does and doesn’t mean</h2>
       <ul>
-        <li><strong>It means</strong> your computer doesn’t know who published the app.</li>
+        <li><strong>It means</strong> Windows hasn’t seen many people run this signed app yet. Choose More info and you’ll see the publisher: Treetop Business Solutions, LLC.</li>
         <li><strong>It doesn’t mean</strong> Windows scanned LoopCast and found a problem. Your antivirus and your computer’s built-in malware protection still check it like any other app.</li>
         <li><strong>It doesn’t change</strong> how LoopCast works once it’s open.</li>
       </ul>
@@ -465,7 +465,7 @@ def build():
       <h2>Installing on Windows</h2>
       <ol>
         <li>Download LoopCast-Setup.exe. If your browser says the file isn’t commonly downloaded, choose <strong>Keep</strong> (in Edge, open the … menu next to the download, choose Keep, then Keep anyway).</li>
-        <li>Open the file. If a blue window says <strong>“Windows protected your PC,”</strong> choose <strong>More info</strong>, then <strong>Run anyway</strong>.</li>
+        <li>Open the file. If a blue window says <strong>“Windows protected your PC,”</strong> choose <strong>More info</strong>, check that the publisher says <strong>Treetop Business Solutions, LLC</strong>, then choose <strong>Run anyway</strong>.</li>
         <li>Follow the installer. LoopCast opens when it’s done and appears in your Start menu.</li>
       </ol>
       <p>To uninstall, go to Settings › Apps › Installed apps, find LoopCast and choose Uninstall.</p>
