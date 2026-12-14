@@ -416,6 +416,8 @@ body.dropping .drophint{display:flex}
 .fbcard p{margin:6px 0 12px;font-size:13.5px;color:var(--muted);line-height:1.45}
 .fbcard .fbrow{display:flex;gap:8px}.fbcard .fbrow .key{flex:1;justify-content:center;text-decoration:none}
 .fbcard a.key.solid{color:#1d1c19}
+.tycard{width:330px;border-color:var(--lit,#e8c57a)}
+.tycard .tycode{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px 8px 8px 12px;border:1px dashed var(--line);border-radius:10px;font:600 15px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em}
 .fbcard .fbnever{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,8px);background:var(--lit);color:#1d1c19;font-weight:550;padding:10px 16px;border-radius:var(--r-sm);
   opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:60;max-width:min(560px,90vw);box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -711,6 +713,13 @@ body.dropping .drophint{display:flex}
   <div class="fbrow"><a class="key solid sm" id="fbShare" href="https://loopcast.space/feedback/?from=app" target="_blank" rel="noopener">Share</a><button class="key sm" id="fbLater">Not now</button></div>
   <button class="fbnever" id="fbNever">Don’t ask again</button>
 </aside>
+<aside class="fbcard tycard" id="tyCard" hidden aria-label="A free license for current users">
+  <b>A thank-you for using LoopCast</b>
+  <p id="tyText"></p>
+  <div class="tycode"><span id="tyCode"></span><button class="key sm" id="tyCopy">Copy code</button></div>
+  <div class="fbrow"><a class="key solid sm" id="tyClaim" target="_blank" rel="noopener">Claim free license</a><button class="key sm" id="tyLater">Later</button></div>
+  <button class="fbnever" id="tyDone">I’ve claimed it</button>
+</aside>
 <div class="modal-scrim" id="appOnly" hidden>
   <div class="modal apponly" role="dialog" aria-modal="true" aria-labelledby="aoTitle">
     <h2 id="aoTitle">That’s in the desktop app</h2>
@@ -752,6 +761,7 @@ body.dropping .drophint{display:flex}
     </div>
     <a class="about-kofi" href="https://ko-fi.com/loopcast" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c0 1 1 1 1 2M12 3.5c0 1 1 1 1 2"/></svg><span><b>Enjoying LoopCast?</b> Support it with a coffee on Ko-fi.</span></a>
     <p class="about-credit">Made by Treetop Business Solutions in Oklahoma City. © 2026.<br>PDF rendering by PDF.js (Mozilla, Apache 2.0). Archivo typeface (SIL Open Font License).</p>
+    <p class="note" id="aboutTy" hidden style="margin-top:12px"></p>
     <p class="note" style="margin-top:12px">Something not working, or a story to share? <a href="https://loopcast.space/feedback/?from=app" target="_blank" rel="noopener" id="aboutFb" style="color:var(--lit)">Send feedback or a photo</a>.</p>
     <div class="modal-actions"><button class="key" id="aboutUpd" hidden>Check for updates</button><button class="key solid" id="aboutClose">Close</button></div>
   </div>
@@ -5461,7 +5471,7 @@ native?.onPhoneFile?.(async f => {
 });
 
 /* ---------- About ---------- */
-const APP_VERSION = '1.18.3', PDFJS_VERSION = '6.5.438';
+const APP_VERSION = '1.19.0', PDFJS_VERSION = '6.5.438';
 /* ---------- asking for feedback: after LoopCast has run a show on 3 different days, never during a show ---------- */
 function noteUseDay(){
   const d = new Date(), day = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -5472,7 +5482,7 @@ function noteUseDay(){
 function fbCardCheck(){
   const fb = settings.fb || {}, card = $('#fbCard');
   const want = !fb.never && (fb.days || []).length >= 3 && Date.now() >= (fb.next || 0)
-    && !outputOpen() && !document.fullscreenElement && !modalBusy && !S.playing;
+    && !outputOpen() && !document.fullscreenElement && !modalBusy && !S.playing && $('#tyCard').hidden;
   if (!want) { card.hidden = true; return; }
   if (card.hidden) { card.hidden = false; try { window.goatcounter?.count?.({ path: 'feedback-card-shown', event: true }); } catch {} }
 }
@@ -5480,6 +5490,45 @@ $('#fbShare').onclick = () => { settings.fb = { ...(settings.fb || {}), never: t
 $('#fbLater').onclick = () => { settings.fb = { ...(settings.fb || {}), next: Date.now() + 30 * 86400000 }; save(); $('#fbCard').hidden = true; };
 $('#fbNever').onclick = () => { settings.fb = { ...(settings.fb || {}), never: true }; save(); $('#fbCard').hidden = true; };
 setInterval(fbCardCheck, 2000);
+
+/* ---------- thank-you code: LoopCast 2.0 becomes paid; people already using the desktop app get it free ----------
+   Shown once per launch until they claim it (or the offer ends), never during a show. The code is a 100%-off
+   Polar discount (capped and dated in Polar), prefilled in the checkout; the license key arrives by email and
+   is entered in LoopCast 2.0. */
+const TY = { code: 'THANKYOU', launch: 'January 15', ends: '2027-02-15T23:59:59-06:00', endsText: 'February 15',
+  checkout: 'https://buy.polar.sh/polar_cl_mwF42SKkg6mV4oESViP4Pcns0kYIbEP0ji8t81LTLpE' };
+const tyClaimUrl = () => `${TY.checkout}?discount_code=${encodeURIComponent(TY.code)}`;
+const tyOpen = () => !!native && Date.now() < Date.parse(TY.ends);
+const appStartedAt = Date.now();
+let tyOff = false;
+if (native?.appInfo) native.appInfo().then(i => { tyOff = !!i?.noThankYou; }).catch(() => {});
+function tyFill(){
+  $('#tyText').textContent = `LoopCast 2.0 arrives ${TY.launch} as a paid app ($49). Because you already use LoopCast, it’s free for you: claim a license with this code by ${TY.endsText}. The key is emailed to you; enter it when 2.0 arrives.`;
+  $('#tyCode').textContent = TY.code;
+  $('#tyClaim').href = tyClaimUrl();
+  const about = $('#aboutTy');
+  about.hidden = !tyOpen();
+  if (tyOpen()) about.innerHTML = `Using LoopCast now? 2.0 is free for you: <a href="${tyClaimUrl()}" target="_blank" rel="noopener" style="color:var(--lit)">claim a license with code ${TY.code}</a> by ${TY.endsText}.`;
+}
+function tyCardCheck(){
+  const ty = settings.ty || {}, card = $('#tyCard');
+  const want = tyOpen() && !tyOff && !ty.done && Date.now() >= (ty.next || 0) && Date.now() - appStartedAt > 8000
+    && !outputOpen() && !document.fullscreenElement && !modalBusy && !S.playing;
+  if (!want) { card.hidden = true; return; }
+  $('#fbCard').hidden = true; // one card at a time
+  if (card.hidden) { tyFill(); card.hidden = false; try { window.goatcounter?.count?.({ path: 'thankyou-card-shown', event: true }); } catch {} }
+}
+const tySet = v => { settings.ty = { ...(settings.ty || {}), ...v }; save(); $('#tyCard').hidden = true; };
+$('#tyClaim').addEventListener('click', () => { tySet({ claimedClick: Date.now(), next: Date.now() + 2 * 86400000 }); try { window.goatcounter?.count?.({ path: 'thankyou-claim', event: true }); } catch {} });
+$('#tyLater').onclick = () => tySet({ next: Date.now() + 3 * 86400000 });
+$('#tyDone').onclick = () => tySet({ done: true });
+$('#tyCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(TY.code); toast('Code copied'); }
+  catch { toast(`Your code: ${TY.code}`); }
+};
+setInterval(tyCardCheck, 2000);
+tyFill();
+window.__loopcastTest = { ...(window.__loopcastTest || {}), setTy: v => { settings.ty = v; save(); }, getTy: () => settings.ty, tyUrl: tyClaimUrl, tyOn: () => { tyOff = false; } };
 window.__loopcastTest = { ...(window.__loopcastTest || {}), setFb: v => { settings.fb = v; save(); }, getFb: () => settings.fb }; // for tests
 async function openAbout(){
   const info = native?.appInfo ? await native.appInfo().catch(() => null) : null;
